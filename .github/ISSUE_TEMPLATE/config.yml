@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 先看贡献指南
+    url: https://github.com/OWNER/REPO/blob/main/CONTRIBUTING.md
+    about: 分支命名、提交信息格式、提交前自检清单都在这里。
+  - name: 💬 使用与运行问题
+    url: https://github.com/OWNER/REPO/blob/main/README.md#快速开始
+    about: 启动失败、端口冲突、演示数据为空等常见情况，先对照 README 排查。

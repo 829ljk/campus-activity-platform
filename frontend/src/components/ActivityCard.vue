@@ -1,0 +1,23 @@
+<script setup>
+import { computed } from 'vue'
+const props = defineProps({ activity: { type: Object, required: true } })
+const status = computed(() => ({ upcoming: '即将开始', ongoing: '进行中', ended: '已结束' }[props.activity.status]))
+const dateText = computed(() => new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(props.activity.startTime)))
+</script>
+
+<template>
+  <article class="activity-card">
+    <RouterLink :to="`/activities/${activity.id}`" class="card-image-wrap">
+      <img :src="activity.image" :alt="activity.title" class="card-image" />
+      <span class="status" :class="activity.status">{{ status }}</span>
+    </RouterLink>
+    <div class="card-body">
+      <div class="card-meta"><span>{{ activity.category }}</span><span>{{ activity.joinedCount }} 人报名</span></div>
+      <h3><RouterLink :to="`/activities/${activity.id}`">{{ activity.title }}</RouterLink></h3>
+      <p class="card-line">📅 {{ dateText }}</p>
+      <p class="card-line">📍 {{ activity.location }}</p>
+      <div class="card-footer"><span>{{ activity.organizer }}</span><span v-if="activity.joined" class="joined-mark">已报名</span></div>
+    </div>
+  </article>
+</template>
+

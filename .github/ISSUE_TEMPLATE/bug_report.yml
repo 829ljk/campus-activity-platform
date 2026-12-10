@@ -1,0 +1,67 @@
+name: 🐞 Bug 报告
+description: 页面报错、接口异常、结果不符合预期
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。为了让问题能复现，请尽量把下面的信息填完整。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题现象
+      description: 实际发生了什么？报错文案或截图都可以贴在下面。
+      placeholder: 例如：点击"我要参加"后提示"服务器暂时无法处理请求"，But 我的活动 里也没有记录。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 例如：报名成功，按钮变成"取消报名"，报名人数 +1。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: run-mode
+    attributes:
+      label: 运行模式
+      description: 不同模式用的是不同数据库，请选择你实际使用的那个。
+      options:
+        - 一键启动（H2 文件库，8082 / 5174）
+        - 手工启动（H2 文件库）
+        - MySQL 模式（Docker，8081 / 5173）
+        - 其他 / 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 后端终端输出、浏览器控制台（F12）报错，粘贴关键部分即可。
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: 环境信息
+      placeholder: 例如 Windows 11 / JDK 21 / Node 22 / Chrome 131
+    validations:
+      required: false

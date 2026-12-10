@@ -1,0 +1,27 @@
+package com.campus.activity.exception;
+
+import com.campus.activity.dto.ApiDtos.MessageResponse;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ApiException.class)
+    ResponseEntity<MessageResponse> handleApi(ApiException e) {
+        return ResponseEntity.status(e.getStatus()).body(new MessageResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<MessageResponse> handleValidation(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .findFirst().map(f -> f.getField() + "：" + f.getDefaultMessage()).orElse("请求参数有误");
+        return ResponseEntity.badRequest().body(new MessageResponse(message));
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<MessageResponse> handleOther(Exception e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse("服务器暂时无法处理请求"));
+    }
+}
+

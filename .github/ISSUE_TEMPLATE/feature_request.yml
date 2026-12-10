@@ -1,0 +1,48 @@
+name: ✨ 功能建议
+description: 想加一个功能，或者现有功能用起来不顺手
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先说清楚场景，方案可以一起讨论。
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 谁会用到、在什么情况下用、现在卡在哪里。
+      placeholder: 例如：一场热门讲座报满之后，同学没法看到"已满"提示，点进去才提示失败，体验不好。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案
+      description: 你希望它怎么工作？有想法就写，没有也可以只描述目标。
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及范围
+      multiple: true
+      options:
+        - 前端页面与交互
+        - 后端接口与业务逻辑
+        - 数据库结构
+        - 构建、脚本与部署
+        - 文档与测试
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: 是否愿意自己实现
+      options:
+        - label: 我可以提 Pull Request
+          required: false

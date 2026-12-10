@@ -1,0 +1,19 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import api from '../api'
+import { notify } from '../store'
+import ActivityCard from '../components/ActivityCard.vue'
+const activities=ref([]), loading=ref(true), error=ref('')
+async function load(){loading.value=true;try{activities.value=(await api.get('/me/activities')).data}catch(e){error.value=e.message}finally{loading.value=false}}
+async function cancel(id){if(!confirm('确定取消报名吗？'))return;try{const{data}=await api.delete(`/activities/${id}/join`);notify(data.message);load()}catch(e){notify(e.message,'error')}}
+onMounted(load)
+</script>
+<template>
+  <section class="page-header"><p class="eyebrow">MY PLAN</p><h1>我的活动</h1><p>集中管理已经报名的校园活动</p></section>
+  <section class="section">
+    <div v-if="loading" class="state">正在加载个人计划...</div><div v-else-if="error" class="state error">{{error}}</div>
+    <div v-else-if="!activities.length" class="state"><strong>个人计划还是空的</strong><p>去发现感兴趣的活动，点击“我要参加”即可加入。</p><RouterLink class="button" to="/">发现活动</RouterLink></div>
+    <div v-else class="activity-grid"><div v-for="a in activities" :key="a.id" class="managed-card"><ActivityCard :activity="a"/><button class="cancel-action" @click="cancel(a.id)">取消报名</button></div></div>
+  </section>
+</template>
+
