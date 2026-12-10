@@ -4,6 +4,7 @@
 
 这是一个**开放协作**的项目，欢迎任何人fork 后提交改进。参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+[![CI](https://github.com/829ljk/campus-activity-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/829ljk/campus-activity-platform/actions/workflows/ci.yml)
 ![Vue](https://img.shields.io/badge/Vue-3.5-42b883?logo=vue.js&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
