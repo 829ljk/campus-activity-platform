@@ -6,11 +6,14 @@ import ActivityCard from '../components/ActivityCard.vue'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 
 const activities = ref([]), recommendations = ref([]), loading = ref(true), error = ref('')
-const filters = ref({ keyword:'', category:'', status:'upcoming', sort:'soon' })
-const categories = ['文艺','科技','志愿服务','体育','就业','社团','公益','学术','交流']
+const filters = ref({ keyword:'', category:'', status:'', sort:'soon' })
+const categories = ref(['文艺','科技','志愿服务','体育','就业','社团','公益','学术','交流'])
 async function load() {
   loading.value = true; error.value = ''
-  try { activities.value = (await api.get('/activities',{params:filters.value})).data }
+  try {
+    activities.value = (await api.get('/activities',{params:filters.value})).data
+    categories.value = [...new Set([...categories.value, ...activities.value.map(a => a.category)])]
+  }
   catch(e) { error.value = e.message } finally { loading.value = false }
 }
 onMounted(async () => { load(); if(store.user) try { recommendations.value=(await api.get('/me/recommendations')).data } catch {} })
@@ -19,7 +22,7 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
 <template>
   <section class="hero">
     <div><p class="eyebrow">CAMPUS MOMENTS</p><h1>让每一次校园相遇<br/>都值得期待</h1><p>发现讲座、比赛、志愿服务与社团活动，把感兴趣的日程收进个人计划。</p><div class="hero-actions"><a href="#discover" class="button">浏览活动</a><RouterLink to="/calendar" class="button secondary">查看日历</RouterLink></div></div>
-    <div class="hero-art"><div class="sun"></div><div class="poster"><span>本周精选</span><strong>10</strong><small>场校园活动等待加入</small></div></div>
+    <div class="hero-art"><div class="sun"></div><div class="poster"><span>校园活动</span><strong>{{ activities.length }}</strong><small>场活动等你探索</small></div></div>
   </section>
 
   <section id="discover" class="section">

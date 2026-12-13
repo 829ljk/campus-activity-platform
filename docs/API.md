@@ -1,11 +1,12 @@
 # REST API 说明
 
-除登录注册与公开活动查询外，用户接口通过请求头 `X-User-Id` 传递当前用户编号。该方案面向课程演示，生产环境应替换为 Spring Security 与 JWT。
+除登录注册与公开活动查询外，接口使用 `Authorization: Bearer <token>`。登录或注册返回 `token` 和 `role`（`STUDENT` / `ADMIN`）。令牌由后端随机生成，在内存中保存 12 小时；退出登录或后端重启后失效。注册只能创建学生账号。后端按数据库中的角色校验权限，客户端传入 `X-User-Id` 不再生效。
 
 | 方法 | 路径 | 功能 |
 | --- | --- | --- |
 | POST | `/api/auth/register` | 注册并返回用户信息 |
 | POST | `/api/auth/login` | 登录 |
+| POST | `/api/auth/logout` | 注销令牌 |
 | GET | `/api/activities` | 搜索、筛选、排序活动 |
 | GET | `/api/activities/{id}` | 活动详情并记录最近浏览 |
 | POST | `/api/activities/{id}/join` | 报名活动 |
@@ -16,6 +17,15 @@
 | GET | `/api/users/me` | 读取个人资料 |
 | PUT | `/api/users/me` | 保存个人资料 |
 | GET | `/api/stats` | 活动与个人统计 |
+| GET | `/api/admin/activities` | 管理员查看全部活动及报名人数 |
+| POST | `/api/admin/activities` | 管理员发布活动 |
+| PUT | `/api/admin/activities/{id}` | 管理员修改活动 |
+| DELETE | `/api/admin/activities/{id}` | 管理员删除活动及相关报名、浏览记录 |
+| GET | `/api/admin/official-notices` | 获取官网最新候选通知，供管理员核对后手动发布 |
 
 活动列表支持查询参数：`keyword`、`category`、`status`（`upcoming/ongoing/ended`）和 `sort`（`soon/popular/latest`）。
+
+管理员演示账号：`admin / Admin@123456`。学生演示账号：`demo / 123456`。这些固定账号仅用于课程演示；对外部署前应修改密码，并考虑持久化会话、完整的登录保护和 HTTPS。
+
+`GET /api/admin/official-notices` 仅返回官网候选数据，不会写入数据库。管理员核对官网原文后，可把 `sourceUrl` 连同活动信息提交至创建接口。带 `sourceUrl` 的活动在学生端显示官网原文链接，“加入我的计划”仅表示本平台的个人收藏，不构成学校官方报名。
 

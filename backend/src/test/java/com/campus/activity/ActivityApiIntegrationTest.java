@@ -10,6 +10,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import java.time.LocalDateTime;
 
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
 class ActivityApiIntegrationTest {
@@ -22,18 +23,62 @@ class ActivityApiIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.userId").isNumber())
                 .andReturn().getResponse().getContentAsString();
         long userId = objectMapper.readTree(auth).get("userId").asLong();
+        String token = objectMapper.readTree(auth).get("token").asText();
+        mvc.perform(get("/api/users/me").header("X-User-Id",userId))
+                .andExpect(status().is4xxClientError());
 
         String activities = mvc.perform(get("/api/activities").param("status","upcoming"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].title").exists())
                 .andReturn().getResponse().getContentAsString();
         long activityId = objectMapper.readTree(activities).get(0).get("id").asLong();
 
-        mvc.perform(post("/api/activities/{id}/join",activityId).header("X-User-Id",userId))
+        mvc.perform(post("/api/activities/{id}/join",activityId).header("Authorization","Bearer "+token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.message").value("报名成功"));
-        mvc.perform(get("/api/me/activities").header("X-User-Id",userId))
+        mvc.perform(get("/api/me/activities").header("Authorization","Bearer "+token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].joined").value(true));
-        mvc.perform(put("/api/users/me").header("X-User-Id",userId).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/users/me").header("Authorization","Bearer "+token).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"测试同学\",\"college\":\"计算机学院\",\"studentNo\":\"20260001\",\"email\":\"test@example.com\",\"phone\":\"13800000000\",\"bio\":\"测试资料\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("测试同学"));
+    }
+
+    @Test void adminCanManageActivitiesButStudentCannot() throws Exception {
+        String student = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
+                .andReturn().getResponse().getContentAsString();
+        String admin = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"admin\",\"password\":\"Admin@123456\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"))
+                .andReturn().getResponse().getContentAsString();
+        String studentAuth = "Bearer " + objectMapper.readTree(student).get("token").asText();
+        String adminAuth = "Bearer " + objectMapper.readTree(admin).get("token").asText();
+        String start = LocalDateTime.now().plusDays(5).withNano(0).toString();
+        String end = LocalDateTime.now().plusDays(5).plusHours(2).withNano(0).toString();
+        var activityData = new java.util.HashMap<>(java.util.Map.of(
+                "title","测试管理员活动", "category","科技", "college","全校",
+                "startTime",start, "endTime",end, "location","测试楼", "organizer","管理员",
+                "image","https://example.com/a.jpg", "description","用于权限测试", "capacity",20));
+        activityData.put("sourceUrl", "https://www.ecnu.edu.cn/info/1034/73780.htm");
+        String body = objectMapper.writeValueAsString(activityData);
+        mvc.perform(post("/api/admin/activities").header("Authorization",studentAuth)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/activities").header("X-User-Id",2)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().is4xxClientError());
+        mvc.perform(post("/api/admin/activities").header("Authorization",adminAuth)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        String list = mvc.perform(get("/api/admin/activities").header("Authorization",adminAuth))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long id = -1;
+        for (var item : objectMapper.readTree(list)) {
+            if ("测试管理员活动".equals(item.get("title").asText())) id = item.get("id").asLong();
+        }
+        if (id < 0) throw new AssertionError("创建的活动未出现在管理列表");
+        mvc.perform(post("/api/activities/{id}/join",id).header("Authorization",studentAuth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("已加入个人计划；官网活动报名请查看原文"));
+        mvc.perform(delete("/api/admin/activities/{id}",id).header("Authorization",adminAuth))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/activities/{id}",id)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/activities/{id}/join",1).header("Authorization",adminAuth))
+                .andExpect(status().isForbidden());
     }
 }

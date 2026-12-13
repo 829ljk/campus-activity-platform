@@ -30,5 +30,7 @@ public class Activity {
     private String description;
     @Column(nullable = false)
     private Integer capacity;
+    @Column(length = 500)
+    private String sourceUrl;
 }
 

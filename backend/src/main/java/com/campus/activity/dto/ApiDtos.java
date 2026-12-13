@@ -13,7 +13,7 @@ public final class ApiDtos {
                                   @NotBlank @Size(max=40) String name,
                                   @Size(max=80) String college,
                                   @Size(max=40) String studentNo) {}
-    public record AuthResponse(Long userId, String username, String name) {}
+    public record AuthResponse(Long userId, String username, String name, String role, String token) {}
     public record ProfileResponse(Long id, String username, String name, String college,
                                   String studentNo, String email, String phone, String bio) {}
     public record ProfileUpdateRequest(@NotBlank @Size(max=40) String name,
@@ -25,10 +25,25 @@ public final class ApiDtos {
     public record ActivityResponse(Long id, String title, String category, String college,
                                    LocalDateTime startTime, LocalDateTime endTime, String location,
                                    String organizer, String image, String description, Integer capacity,
-                                   long joinedCount, boolean joined, String status) {}
+                                   long joinedCount, boolean joined, String status, String sourceUrl) {}
     public record StatsResponse(long activityCount, long joinedCount, long upcomingCount,
                                 List<CategoryCount> categories) {}
     public record CategoryCount(String category, long count) {}
     public record MessageResponse(String message) {}
+    public record ActivitySaveRequest(@NotBlank @Size(max=120) String title,
+                                      @NotBlank @Size(max=40) String category,
+                                      @NotBlank @Size(max=100) String college,
+                                      @NotNull LocalDateTime startTime,
+                                      @NotNull LocalDateTime endTime,
+                                      @NotBlank @Size(max=120) String location,
+                                      @NotBlank @Size(max=120) String organizer,
+                                      @NotBlank @Size(max=500) String image,
+                                      @NotBlank String description,
+                                      @NotNull @Min(1) Integer capacity,
+                                      @Size(max=500) String sourceUrl) {}
+    public record OfficialNoticeCandidate(String title, String sourceUrl, String sourceName,
+                                          String category, String startTime, String location,
+                                          String organizer, String description, String image,
+                                          boolean imported) {}
 }
 

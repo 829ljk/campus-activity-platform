@@ -4,6 +4,7 @@ import com.campus.activity.dto.ApiDtos.MessageResponse;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.MissingRequestHeaderException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -17,6 +18,11 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .findFirst().map(f -> f.getField() + "：" + f.getDefaultMessage()).orElse("请求参数有误");
         return ResponseEntity.badRequest().body(new MessageResponse(message));
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    ResponseEntity<MessageResponse> handleMissingHeader(MissingRequestHeaderException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("请先登录"));
     }
 
     @ExceptionHandler(Exception.class)

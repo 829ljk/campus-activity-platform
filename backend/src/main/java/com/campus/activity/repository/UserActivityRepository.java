@@ -11,6 +11,7 @@ public interface UserActivityRepository extends JpaRepository<UserActivity, Long
     List<UserActivity> findByUserIdOrderByJoinedAtDesc(Long userId);
     long countByActivityId(Long activityId);
     boolean existsByUserIdAndActivityId(Long userId, Long activityId);
+    void deleteByActivityId(Long activityId);
     @Query("select ua.activity.id, count(ua.id) from UserActivity ua group by ua.activity.id")
     List<Object[]> countGroupedByActivity();
     @Query("select ua.activity.category, count(ua.id) from UserActivity ua where ua.user.id=:userId group by ua.activity.category order by count(ua.id) desc")

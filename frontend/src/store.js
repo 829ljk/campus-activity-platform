@@ -1,6 +1,7 @@
 import { reactive, computed } from 'vue'
 
-const saved = JSON.parse(localStorage.getItem('campus-user') || 'null')
+const stored = JSON.parse(localStorage.getItem('campus-user') || 'null')
+const saved = stored?.token ? stored : null
 export const store = reactive({ user: saved, toast: null })
 export const isLoggedIn = computed(() => Boolean(store.user?.userId))
 export function setUser(user) {
