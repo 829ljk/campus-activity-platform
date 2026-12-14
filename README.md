@@ -19,7 +19,9 @@
 | --- | --- | --- |
 | 活动发现 | 关键词搜索（名称/主办方）、类别与状态筛选、时间与热度排序 | 首页 |
 | 活动详情 | 简介、主办方、时间地点、报名人数、报名与取消 | 详情页 |
-| 用户账户 | 注册、登录、演示账号 | 登录注册页 |
+| 用户账户 | 学生注册、学生与管理员登录、随机会话令牌 | 登录注册页 |
+| 活动管理 | 管理员发布、修改、删除活动 | 管理员页 |
+| 官网候选 | 读取华东师范大学通知公告与学术文化栏目，人工核对后发布 | 管理员页 |
 | 我的活动 | 已报名活动列表、取消报名、空状态提示 | 我的活动 |
 | 个人中心 | 资料查看与修改、最近浏览、报名统计 | 个人中心 |
 | 扩展视图 | 月历展示活动分布、按报名偏好的兴趣推荐 | 活动日历 |
@@ -31,7 +33,7 @@
 | 层次 | 技术 |
 | --- | --- |
 | 前端 | Vue 3.5、Vue Router 4.5、Axios 1.8、Vite 6.3 |
-| 后端 | Java 17、Spring Boot 3.4、Spring MVC、Spring Data JPA、Bean Validation |
+| 后端 | Java 17、Spring Boot 3.4、Spring MVC、Spring Data JPA、Bean Validation、Jsoup |
 | 数据库 | MySQL 8.4；免 Docker 模式与自动化测试使用 H2 |
 | 密码存储 | BCrypt 哈希 |
 | 构建 | Maven Wrapper、npm |
@@ -62,10 +64,17 @@ BACKEND_PORT=8082 FRONTEND_PORT=5174 npm run dev
 
 ### 方式三：MySQL 模式（课程要求的正式链路）
 
+Windows 用户可在 Docker Desktop 启动后双击 `一键启动-Docker.cmd`，前端地址为 `http://localhost:5173/`。
+
+手工启动时请同时设置后端数据库端口和前端代理端口：
+
 ```bash
 docker compose up -d mysql          # MySQL 映射到宿主机 3307
-cd backend && ./mvnw spring-boot:run # 后端 8081
-cd frontend && npm run dev           # 前端 5173
+cd backend
+SERVER_PORT=8081 DB_URL='jdbc:mysql://localhost:3307/campus_activity?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false' ./mvnw spring-boot:run
+# 在项目根目录打开另一个终端执行：
+cd frontend
+BACKEND_PORT=8081 npm run dev
 ```
 
 也可以使用本机 MySQL：先执行 `mysql -uroot -p < database/init.sql`，再通过 `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` 环境变量覆盖连接配置，配置样例见 `.env.example`。
@@ -77,10 +86,13 @@ cd frontend && npm run dev           # 前端 5173
 | 用户名 | 密码 | 姓名 |
 | --- | --- | --- |
 | `demo` | `123456` | 演示同学 |
+| `admin` | `Admin@123456` | 活动管理员 |
 
 账号与十条演示活动由 `backend/.../config/DataInitializer.java` 在数据库为空时自动创建，密码经 BCrypt 哈希后入库。
 
-> 演示数据的时间是**按首次初始化当天**推算的（+2 到 +20 天）。如果数据库是几周前建的，首页默认筛选"即将开始"会看到空列表，此时删除 `backend/data/` 让数据重新生成即可。
+> 演示数据的时间按首次初始化当天推算。首页默认显示全部状态，可用状态筛选查看即将开始的活动。管理员可以发布新的活动。
+
+管理员登录后在“活动管理”点击“从官网获取”，可读取华东师范大学官网最新候选通知。候选不会自动发布；请先打开官网原文核对时间、地点和内容，再带入表单发布。学生端会显示原文链接；“加入我的计划”不等于学校正式报名。
 
 ## 项目结构
 
@@ -98,7 +110,7 @@ campus-activity-platform/
 │  └─ src/test/                  MockMvc 集成测试（H2 内存库）
 ├─ frontend/                     Vue 3 前端
 │  └─ src/
-│     ├─ views/                  6 个页面级组件
+│     ├─ views/                  学生与管理员页面级组件
 │     ├─ components/             Navbar、ActivityCard、SearchFilterBar
 │     ├─ api.js                  Axios 实例与请求/响应拦截器
 │     ├─ store.js                轻量响应式状态与 Toast
@@ -114,8 +126,8 @@ campus-activity-platform/
 
 | 表 | 作用 | 关键约束 |
 | --- | --- | --- |
-| `users` | 账号与个人资料 | 主键 `id`，`username` 唯一 |
-| `activities` | 活动信息与名额 | 主键 `id` |
+| `users` | 账号、角色与个人资料 | 主键 `id`，`username` 唯一 |
+| `activities` | 活动信息、名额与可选官网来源链接 | 主键 `id` |
 | `user_activity` | 用户报名关系 | `(user_id, activity_id)` 唯一，级联删除 |
 | `recent_views` | 最近浏览记录 | `(user_id, activity_id)` 唯一，级联删除 |
 
@@ -141,18 +153,18 @@ cd frontend && npm run build  # Vue 单文件组件与路由的生产构建
 ## 路线图
 
 - [ ] 数据访问层改用 JdbcTemplate 或 MyBatis，与课程要求的"JDBC / MyBatis"对齐
-- [ ] 引入 JWT 或服务端 Session，替换当前的 `X-User-Id` 请求头鉴权
+- [ ] 将内存会话升级为可持久化的会话，并完善登录保护
 - [ ] 活动列表分页与数据库侧筛选，消除全表加载和 N+1 查询
 - [ ] 报名名额的并发安全（唯一约束或乐观锁）
 - [ ] 活动图片本地化，去除对 Unsplash 外链的依赖
-- [ ] 管理端：活动发布与编辑
+- [ ] 扩大官网候选栏目覆盖范围，并改善通知时间地点提取
 - [ ] 前端状态管理抽离与组件单元测试
 
 ## 已知限制
 
 本项目最初作为课程作业原型开发，以下限制是**已知且有意保留**的，修复它们本身就是很好的贡献机会：
 
-- 通过 `X-User-Id` 请求头识别当前用户，任何人可伪造，无真实鉴权。生产环境必须替换。
+- 登录令牌保存在服务端内存，后端重启后需要重新登录；固定演示账号仅供课程环境使用。
 - 活动列表一次性加载全部数据在内存中过滤排序，适合演示数据量，不适合真实规模。
 - 报名名额校验在应用层完成，未加锁，高并发下可能超卖。
 

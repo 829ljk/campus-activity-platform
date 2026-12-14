@@ -26,12 +26,16 @@ public class User {
     private String phone;
     @Column(length = 255)
     private String bio;
+    @Column(length = 20)
+    @Builder.Default
+    private String role = "STUDENT";
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
     void prePersist() {
         if (createdAt == null) createdAt = LocalDateTime.now();
+        if (role == null) role = "STUDENT";
     }
 }
 

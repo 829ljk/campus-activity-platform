@@ -14,13 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
     private final UserRepository users;
     private final BCryptPasswordEncoder encoder;
+    private final SessionService sessions;
 
     @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (users.existsByUsername(req.username())) throw new ApiException(HttpStatus.CONFLICT, "用户名已存在");
         User user = users.save(User.builder().username(req.username()).passwordHash(encoder.encode(req.password()))
                 .name(req.name()).college(req.college()).studentNo(req.studentNo()).build());
-        return new AuthResponse(user.getId(), user.getUsername(), user.getName());
+        return new AuthResponse(user.getId(), user.getUsername(), user.getName(), sessions.roleOf(user), sessions.issue(user));
     }
 
     @Transactional(readOnly = true)
@@ -29,7 +30,7 @@ public class UserService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "用户名或密码错误"));
         if (!encoder.matches(req.password(), user.getPasswordHash()))
             throw new ApiException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
-        return new AuthResponse(user.getId(), user.getUsername(), user.getName());
+        return new AuthResponse(user.getId(), user.getUsername(), user.getName(), sessions.roleOf(user), sessions.issue(user));
     }
 
     @Transactional(readOnly = true)

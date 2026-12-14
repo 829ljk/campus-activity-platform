@@ -5,6 +5,7 @@ import ActivityDetailView from './views/ActivityDetailView.vue'
 import MyActivitiesView from './views/MyActivitiesView.vue'
 import ProfileView from './views/ProfileView.vue'
 import CalendarView from './views/CalendarView.vue'
+import AdminView from './views/AdminView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -13,13 +14,16 @@ const router = createRouter({
     { path: '/', component: HomeView },
     { path: '/login', component: LoginView },
     { path: '/activities/:id', component: ActivityDetailView },
-    { path: '/mine', component: MyActivitiesView, meta: { auth: true } },
+    { path: '/mine', component: MyActivitiesView, meta: { role: 'STUDENT' } },
     { path: '/calendar', component: CalendarView },
-    { path: '/profile', component: ProfileView, meta: { auth: true } }
+    { path: '/profile', component: ProfileView, meta: { role: 'STUDENT' } },
+    { path: '/admin', component: AdminView, meta: { role: 'ADMIN' } }
   ]
 })
 router.beforeEach(to => {
-  if (to.meta.auth && !JSON.parse(localStorage.getItem('campus-user') || 'null')) return '/login?redirect=' + encodeURIComponent(to.fullPath)
+  const user = JSON.parse(localStorage.getItem('campus-user') || 'null')
+  if (to.meta.role && !user?.token) return '/login?redirect=' + encodeURIComponent(to.fullPath)
+  if (to.meta.role && user.role !== to.meta.role) return user.role === 'ADMIN' ? '/admin' : '/'
 })
 export default router
 

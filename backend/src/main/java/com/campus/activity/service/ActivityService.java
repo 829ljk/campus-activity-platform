@@ -48,10 +48,11 @@ public class ActivityService {
         User user = userService.required(userId);
         Activity activity = requiredActivity(activityId);
         if (!"upcoming".equals(activityStatus(activity))) throw new ApiException(HttpStatus.BAD_REQUEST, "该活动当前不能报名");
-        if (userActivities.existsByUserIdAndActivityId(userId, activityId)) return new MessageResponse("你已报名该活动");
+        if (userActivities.existsByUserIdAndActivityId(userId, activityId))
+            return new MessageResponse(activity.getSourceUrl() == null ? "你已报名该活动" : "已加入个人计划");
         if (userActivities.countByActivityId(activityId) >= activity.getCapacity()) throw new ApiException(HttpStatus.CONFLICT, "活动名额已满");
         userActivities.save(UserActivity.builder().user(user).activity(activity).build());
-        return new MessageResponse("报名成功");
+        return new MessageResponse(activity.getSourceUrl() == null ? "报名成功" : "已加入个人计划；官网活动报名请查看原文");
     }
 
     @Transactional
@@ -59,7 +60,7 @@ public class ActivityService {
         UserActivity relation = userActivities.findByUserIdAndActivityId(userId, activityId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "未找到报名记录"));
         userActivities.delete(relation);
-        return new MessageResponse("已取消报名");
+        return new MessageResponse(relation.getActivity().getSourceUrl() == null ? "已取消报名" : "已移出个人计划");
     }
 
     @Transactional(readOnly = true)
@@ -112,7 +113,7 @@ public class ActivityService {
     private ActivityResponse toResponse(Activity a, Long userId, Map<Long,Long> counts) {
         return new ActivityResponse(a.getId(),a.getTitle(),a.getCategory(),a.getCollege(),a.getStartTime(),a.getEndTime(),
                 a.getLocation(),a.getOrganizer(),a.getImage(),a.getDescription(),a.getCapacity(),counts.getOrDefault(a.getId(),0L),
-                userId != null && userActivities.existsByUserIdAndActivityId(userId,a.getId()),activityStatus(a));
+                userId != null && userActivities.existsByUserIdAndActivityId(userId,a.getId()),activityStatus(a),a.getSourceUrl());
     }
     private String activityStatus(Activity a) {
         LocalDateTime now = LocalDateTime.now();

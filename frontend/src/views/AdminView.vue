@@ -1,0 +1,107 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import api from '../api'
+import { notify } from '../store'
+
+const rows = ref([]), busy = ref(false), loading = ref(true), error = ref(''), editingId = ref(null)
+const notices = ref([]), noticeLoading = ref(false), noticeError = ref('')
+const blank = () => ({ title:'', category:'科技', college:'全校', startTime:'', endTime:'',
+  location:'', organizer:'', image:'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+  description:'', capacity:100, sourceUrl:'' })
+const form = ref(blank())
+
+async function load() {
+  loading.value = true; error.value = ''
+  try { rows.value = (await api.get('/admin/activities')).data }
+  catch (e) { error.value = e.message }
+  finally { loading.value = false }
+}
+function edit(row) {
+  editingId.value = row.id
+  form.value = { title:row.title, category:row.category, college:row.college,
+    startTime:row.startTime.slice(0,16), endTime:row.endTime.slice(0,16),
+    location:row.location, organizer:row.organizer, image:row.image,
+    description:row.description, capacity:row.capacity, sourceUrl:row.sourceUrl || '' }
+  window.scrollTo({ top:0, behavior:'smooth' })
+}
+function reset() { editingId.value = null; form.value = blank() }
+async function loadNotices() {
+  noticeLoading.value = true; noticeError.value = ''
+  try { notices.value = (await api.get('/admin/official-notices', { timeout: 90000 })).data }
+  catch (e) { noticeError.value = e.message }
+  finally { noticeLoading.value = false }
+}
+function useNotice(item) {
+  editingId.value = null
+  form.value = { ...blank(), title:item.title, category:item.category, college:'全校',
+    startTime:item.startTime || '', endTime:'', location:item.location || '',
+    organizer:item.organizer || '华东师范大学', image:item.image || blank().image,
+    description:item.description || '', capacity:100000, sourceUrl:item.sourceUrl }
+  window.scrollTo({ top:0, behavior:'smooth' })
+  notify('已带入表单，请核对时间、地点和内容后发布')
+}
+async function save() {
+  if (new Date(form.value.endTime) <= new Date(form.value.startTime)) {
+    notify('结束时间必须晚于开始时间','error'); return
+  }
+  busy.value = true
+  try {
+    const url = editingId.value ? `/admin/activities/${editingId.value}` : '/admin/activities'
+    const { data } = editingId.value ? await api.put(url,form.value) : await api.post(url,form.value)
+    notify(data.message); reset(); await load()
+  } catch (e) { notify(e.message,'error') }
+  finally { busy.value = false }
+}
+async function remove(row) {
+  if (!confirm(`确定删除“${row.title}”吗？该活动的报名记录也会删除。`)) return
+  try { const {data} = await api.delete(`/admin/activities/${row.id}`); notify(data.message); await load() }
+  catch (e) { notify(e.message,'error') }
+}
+onMounted(load)
+</script>
+
+<template>
+  <section class="page-header"><p class="eyebrow">ADMIN</p><h1>活动管理</h1><p>管理员可发布、修改和删除校园活动</p></section>
+  <div class="section admin-layout">
+    <form class="profile-form admin-form" @submit.prevent="save">
+      <h2>{{ editingId ? '编辑活动' : '发布新活动' }}</h2>
+      <div class="form-grid">
+        <label class="full">活动名称<input v-model.trim="form.title" required maxlength="120" /></label>
+        <label>类别<input v-model.trim="form.category" required maxlength="40" /></label>
+        <label>面向学院<input v-model.trim="form.college" required maxlength="100" /></label>
+        <label>开始时间<input v-model="form.startTime" type="datetime-local" required /></label>
+        <label>结束时间<input v-model="form.endTime" type="datetime-local" required /></label>
+        <label>地点<input v-model.trim="form.location" required maxlength="120" /></label>
+        <label>主办方<input v-model.trim="form.organizer" required maxlength="120" /></label>
+        <label class="full">图片链接<input v-model.trim="form.image" type="url" required maxlength="500" /></label>
+        <label>{{ form.sourceUrl ? '计划人数上限（非官网名额）' : '活动名额' }}<input v-model.number="form.capacity" type="number" min="1" required /></label>
+        <label class="full">活动介绍<textarea v-model.trim="form.description" required rows="4" /></label>
+        <label v-if="form.sourceUrl" class="full">官网原文<input v-model.trim="form.sourceUrl" type="url" required maxlength="500" /></label>
+      </div>
+      <p v-if="form.sourceUrl" class="admin-note">请打开官网原文核对开始、结束时间和地点。这里的“加入计划”不是学校官方报名。</p>
+      <div class="admin-actions"><button class="button" :disabled="busy">{{ busy ? '保存中...' : editingId ? '保存修改' : '发布活动' }}</button><button v-if="editingId" type="button" class="button secondary" @click="reset">取消编辑</button></div>
+    </form>
+    <div class="admin-right">
+    <section class="admin-list official-list">
+      <div class="section-heading"><h2>学校官网候选通知</h2><button class="button small" :disabled="noticeLoading" @click="loadNotices">{{ noticeLoading ? '采集中...' : '从官网获取' }}</button></div>
+      <p class="admin-note">来源：华东师范大学官网“通知公告”和“学术文化”。先核对原文，再带入表单发布；不会自动发布或代替官网报名。</p>
+      <div v-if="noticeError" class="state error">{{ noticeError }}</div>
+      <article v-for="item in notices" :key="item.sourceUrl" class="official-row">
+        <div><strong>{{ item.title }}</strong><p>{{ item.sourceName }} · {{ item.startTime ? item.startTime.replace('T',' ') : '活动时间待核对' }} · {{ item.location || '地点待核对' }}</p><a :href="item.sourceUrl" target="_blank" rel="noopener noreferrer">查看官网原文 ↗</a></div>
+        <button class="button small" :disabled="item.imported" @click="useNotice(item)">{{ item.imported ? '已发布' : '带入表单' }}</button>
+      </article>
+    </section>
+    <section class="admin-list">
+      <div class="section-heading"><h2>活动列表</h2><span>共 {{ rows.length }} 场</span></div>
+      <div v-if="loading" class="state">正在加载活动...</div>
+      <div v-else-if="error" class="state error">{{ error }} <button class="button" @click="load">重试</button></div>
+      <div v-else-if="!rows.length" class="state">还没有活动，请先发布。</div>
+      <article v-for="row in rows" :key="row.id" class="admin-row">
+        <img :src="row.image" :alt="row.title" />
+        <div><strong>{{ row.title }}</strong><p>{{ row.category }} · {{ row.location }}</p><small>{{ row.startTime.replace('T',' ').slice(0,16) }} · {{ row.sourceUrl ? `已加入计划 ${row.joinedCount}` : `已报名 ${row.joinedCount}/${row.capacity}` }}</small></div>
+        <div class="admin-row-actions"><button @click="edit(row)">编辑</button><button class="danger" @click="remove(row)">删除</button></div>
+      </article>
+    </section>
+    </div>
+  </div>
+</template>
