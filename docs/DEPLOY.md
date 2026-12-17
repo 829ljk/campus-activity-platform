@@ -29,6 +29,20 @@
 
 ## 三、步骤
 
+### 已安装本机 MySQL、Java、Node.js 和 nginx 的 Ubuntu 服务器
+
+如果已经按本机方式完成构建，并在 `/etc/campus-activity.env` 保存了 `DB_USERNAME`、`DB_PASSWORD`，可运行 `scripts/deploy-native-ubuntu.sh`。脚本会设置 systemd 后端服务、nginx 的静态页面和 `/api/` 转发，并将公开的默认管理员密码更换为随机密码。新密码仅保存在服务器的 `/root/campus-admin-credentials`，不要截图或上传该文件。此前生成的前端文件位于 `frontend/dist/`，后端 jar 位于 `backend/target/`。
+
+```bash
+cd /opt/campus-activity-platform
+git pull --ff-only
+bash scripts/deploy-native-ubuntu.sh
+systemctl is-active campus-api nginx
+curl -I http://127.0.0.1/api/activities
+```
+
+脚本适用于新安装的单站点服务器，会替换 nginx 默认站点。公网访问还需要服务商将 80 端口转发到该实例，并允许入站流量。
+
 ### 1. 安装 Docker
 
 用 root 或 sudo 执行：
