@@ -90,7 +90,7 @@ cp .env.prod.example .env.prod   # 改密码和 PUBLIC_ORIGIN
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-架构是 nginx(80) → 后端(8080) → MySQL(3306)，只有 80 端口对外。完整步骤、镜像加速、备份、排查见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
+架构是 nginx(80) → 后端(8080) → MySQL(3306)，只有网页端口对外。完整步骤、镜像加速、备份、排查见 **[docs/DEPLOY.md](docs/DEPLOY.md)**；已上线服务器的登录方式和协作更新流程见 **[docs/SERVER_HANDOFF.md](docs/SERVER_HANDOFF.md)**。
 
 ## 默认账号
 
