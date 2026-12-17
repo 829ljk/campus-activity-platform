@@ -97,7 +97,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 | 用户名 | 密码 | 姓名 |
 | --- | --- | --- |
 | `demo` | `123456` | 演示同学 |
-| `admin` | `Admin@123456` | 活动管理员 |
+| `admin` | `aDMIN@123456` | 活动管理员 |
 
 账号与十条演示活动由 `backend/.../config/DataInitializer.java` 在数据库为空时自动创建，密码经 BCrypt 哈希后入库。
 

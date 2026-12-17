@@ -22,7 +22,7 @@ public class DataInitializer implements CommandLineRunner {
                     .email("demo@campus.edu.cn").bio("喜欢志愿服务与技术交流").build());
         }
         if (!users.existsByUsername("admin")) {
-            users.save(User.builder().username("admin").passwordHash(encoder.encode("Admin@123456"))
+            users.save(User.builder().username("admin").passwordHash(encoder.encode("aDMIN@123456"))
                     .name("活动管理员").role("ADMIN").college("学生事务中心").build());
         }
         if (activities.count() > 0) return;

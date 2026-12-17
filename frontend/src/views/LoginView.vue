@@ -24,7 +24,7 @@ async function submit(){
       <template v-if="mode==='register'"><label>姓名<input v-model.trim="form.name" required maxlength="40" /></label><label>学院<input v-model.trim="form.college" maxlength="80" /></label><label>学号<input v-model.trim="form.studentNo" maxlength="40" /></label></template>
       <p v-if="error" class="form-error">{{ error }}</p>
       <button class="button wide" :disabled="loading">{{ loading?'请稍候...':(mode==='login'?'登录':'注册并登录') }}</button>
-      <p class="demo-tip">学生：demo / 123456<br/>管理员：admin / Admin@123456<br/>注册的新账号为学生身份</p>
+      <p class="demo-tip">学生：demo / 123456<br/>管理员：admin / aDMIN@123456<br/>注册的新账号为学生身份</p>
     </form>
   </section>
 </template>
