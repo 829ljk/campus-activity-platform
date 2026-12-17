@@ -1,0 +1,7 @@
+# 构建镜像时不需要进上下文的内容，减少传输量
+target/
+data/
+*.log
+.idea/
+.vscode/
+README.md

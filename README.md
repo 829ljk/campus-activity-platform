@@ -81,6 +81,17 @@ BACKEND_PORT=8081 npm run dev
 
 > 三种模式的端口不同是刻意的：H2 模式 8082/5174，MySQL 模式 8081/5173，默认配置 8080。切换模式前先确认 Vite 代理的 `BACKEND_PORT` 与后端实际端口一致。
 
+## 部署到服务器（多人共用一份数据）
+
+上面三种都是"每个人在自己电脑上跑，各自一份数据"。如果想让所有人访问同一个网址、看到同一份活动和报名记录，需要把系统部署到一台公网服务器：
+
+```bash
+cp .env.prod.example .env.prod   # 改密码和 PUBLIC_ORIGIN
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+架构是 nginx(80) → 后端(8080) → MySQL(3306)，只有 80 端口对外。完整步骤、镜像加速、备份、排查见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
+
 ## 默认账号
 
 | 用户名 | 密码 | 姓名 |
