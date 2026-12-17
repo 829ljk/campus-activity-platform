@@ -62,11 +62,6 @@ EOF
 rm -f /etc/nginx/sites-enabled/default
 ln -sfn /etc/nginx/sites-available/campus-activity /etc/nginx/sites-enabled/campus-activity
 nginx -t
-systemctl daemon-reload
-systemctl enable --now campus-api nginx
-systemctl restart campus-api
-systemctl reload nginx
-
 # The repository contains a public demo administrator password. Replace it once.
 if [[ ! -e /root/campus-admin-credentials ]]; then
   admin_password=$(openssl rand -hex 18)
@@ -76,6 +71,11 @@ if [[ ! -e /root/campus-admin-credentials ]]; then
   printf 'username: admin\npassword: %s\n' "$admin_password" > /root/campus-admin-credentials
   unset admin_password admin_hash
 fi
+
+systemctl daemon-reload
+systemctl enable --now campus-api nginx
+systemctl restart campus-api
+systemctl reload nginx
 
 echo 'Deployment configured. Check: systemctl is-active campus-api nginx'
 echo 'Then check: curl -I http://127.0.0.1/ and curl -I http://127.0.0.1/api/activities'
