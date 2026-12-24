@@ -5,6 +5,7 @@ import { notify } from '../store'
 
 const rows = ref([]), busy = ref(false), loading = ref(true), error = ref(''), editingId = ref(null)
 const notices = ref([]), noticeLoading = ref(false), noticeError = ref('')
+const selectedActivity = ref(null), participants = ref([]), participantLoading = ref(false), participantError = ref(''), participantBusy = ref(null)
 const blank = () => ({ title:'', category:'科技', college:'全校', startTime:'', endTime:'',
   location:'', organizer:'', image:'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
   description:'', capacity:100, sourceUrl:'' })
@@ -62,6 +63,19 @@ async function remove(row) {
   try { const {data} = await api.delete(`/admin/activities/${row.id}`); notify(data.message); await load() }
   catch (e) { notify(e.message,'error') }
 }
+async function openParticipants(row) {
+  selectedActivity.value = row
+  participantLoading.value = true; participantError.value = ''
+  try { participants.value = (await api.get(`/admin/activities/${row.id}/participants`)).data }
+  catch (e) { participantError.value = e.message }
+  finally { participantLoading.value = false }
+}
+async function setCompletion(person) {
+  participantBusy.value = person.userId
+  try { const { data } = await api.put(`/admin/activities/${selectedActivity.value.id}/participants/${person.userId}/completion`, { completed: !person.completedAt }); notify(data.message); await openParticipants(selectedActivity.value) }
+  catch (e) { notify(e.message, 'error') }
+  finally { participantBusy.value = null }
+}
 onMounted(load)
 </script>
 
@@ -108,9 +122,10 @@ onMounted(load)
       <article v-for="row in rows" :key="row.id" class="admin-row">
         <img :src="row.image" :alt="row.title" />
         <div><strong>{{ row.title }}</strong><p>{{ row.category }} · {{ row.location }}</p><small>{{ row.startTime.replace('T',' ').slice(0,16) }} · {{ row.sourceUrl ? `已加入计划 ${row.joinedCount}` : `已报名 ${row.joinedCount}/${row.capacity}` }}</small></div>
-        <div class="admin-row-actions"><button @click="edit(row)">编辑</button><button class="danger" @click="remove(row)">删除</button></div>
+        <div class="admin-row-actions"><button v-if="row.status==='ended'" @click="openParticipants(row)">完成确认</button><button @click="edit(row)">编辑</button><button class="danger" @click="remove(row)">删除</button></div>
       </article>
     </section>
+    <section v-if="selectedActivity" class="admin-list attendance-panel"><div class="section-heading"><h2>确认完成 · {{ selectedActivity.title }}</h2><button class="button secondary small" @click="selectedActivity=null">关闭</button></div><p class="admin-note">请核对实际参与情况后确认。加入官网活动的个人计划不等于完成活动。</p><p v-if="participantLoading" class="state">正在读取报名名单...</p><p v-else-if="participantError" class="state error">{{ participantError }}</p><p v-else-if="!participants.length" class="state">该活动没有报名或加入计划的学生。</p><div v-else class="attendance-list"><div v-for="person in participants" :key="person.userId" class="attendance-row"><div><strong>{{ person.name }}</strong><small>{{ person.studentNo || '未填写学号' }} · {{ person.completedAt ? '已确认完成' : '待确认' }}</small></div><button class="button small" :class="{secondary:person.completedAt}" :disabled="participantBusy===person.userId" @click="setCompletion(person)">{{ person.completedAt ? '撤销确认' : '确认完成' }}</button></div></div></section>
     </div>
   </div>
 </template>

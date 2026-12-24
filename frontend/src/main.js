@@ -8,6 +8,8 @@ import './liquid.css'
 import './direction.css'
 import './mindflow.css'
 import './archive.css'
+import './fan.css'
+import './reviews.css'
 import { reveal } from './motion'
 
 createApp(App).use(router).directive('reveal', reveal).mount('#app')

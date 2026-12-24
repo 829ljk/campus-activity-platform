@@ -123,7 +123,7 @@ class AiRecommendationServiceTest {
         LocalDateTime start = LocalDateTime.now().plusDays(id);
         return new ActivityResponse(id, title, category, "全校", start, start.plusHours(2),
                 "校园活动中心", "测试主办方", "https://example.com/a.jpg", description,
-                100, 2, false, "upcoming", null);
+                100, 2, false, false, "upcoming", null);
     }
 
     private record FakeGateway(boolean configured, String response, AtomicReference<String> prompt,

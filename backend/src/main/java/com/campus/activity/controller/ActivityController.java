@@ -3,6 +3,8 @@ package com.campus.activity.controller;
 import com.campus.activity.dto.ApiDtos.*;
 import com.campus.activity.service.ActivityService;
 import com.campus.activity.service.SessionService;
+import com.campus.activity.service.ActivityReviewService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -11,6 +13,16 @@ import java.util.List;
 public class ActivityController {
     private final ActivityService service;
     private final SessionService sessions;
+    private final ActivityReviewService reviews;
+
+    @GetMapping("/activities/{id}/reviews") public ReviewOverview reviews(@PathVariable Long id,
+            @RequestHeader(value="Authorization", required=false) String authorization) {
+        return reviews.overview(id, sessions.optionalId(authorization));
+    }
+    @PostMapping("/activities/{id}/reviews") public MessageResponse review(@PathVariable Long id,
+            @RequestHeader("Authorization") String authorization, @Valid @RequestBody ReviewRequest request) {
+        return reviews.save(id, sessions.requireRole(authorization,"STUDENT").getId(), request);
+    }
 
     @GetMapping("/activities")
     public List<ActivityResponse> list(@RequestHeader(value="Authorization", required=false) String authorization,

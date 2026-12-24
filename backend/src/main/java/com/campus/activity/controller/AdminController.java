@@ -48,4 +48,19 @@ public class AdminController {
         adminService.delete(id);
         return new MessageResponse("活动已删除");
     }
+
+    @GetMapping("/activities/{id}/participants")
+    public List<ParticipantResponse> participants(@RequestHeader("Authorization") String authorization,
+                                                  @PathVariable Long id) {
+        sessions.requireRole(authorization, "ADMIN");
+        return adminService.participants(id);
+    }
+
+    @PutMapping("/activities/{id}/participants/{userId}/completion")
+    public MessageResponse complete(@RequestHeader("Authorization") String authorization,
+                                    @PathVariable Long id, @PathVariable Long userId,
+                                    @RequestBody CompletionRequest request) {
+        sessions.requireRole(authorization, "ADMIN");
+        return adminService.setCompletion(id, userId, request.completed());
+    }
 }

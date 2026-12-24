@@ -10,6 +10,7 @@ import java.util.*;
 public interface UserActivityRepository extends JpaRepository<UserActivity, Long> {
     Optional<UserActivity> findByUserIdAndActivityId(Long userId, Long activityId);
     List<UserActivity> findByUserIdOrderByJoinedAtDesc(Long userId);
+    List<UserActivity> findByActivityIdOrderByJoinedAtAsc(Long activityId);
     long countByActivityId(Long activityId);
     boolean existsByUserIdAndActivityId(Long userId, Long activityId);
     @Transactional

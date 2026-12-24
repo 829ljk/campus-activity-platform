@@ -25,7 +25,16 @@ public final class ApiDtos {
     public record ActivityResponse(Long id, String title, String category, String college,
                                    LocalDateTime startTime, LocalDateTime endTime, String location,
                                    String organizer, String image, String description, Integer capacity,
-                                   long joinedCount, boolean joined, String status, String sourceUrl) {}
+                                   long joinedCount, boolean joined, boolean completed, String status, String sourceUrl) {}
+    public record ParticipantResponse(Long userId, String name, String studentNo,
+                                      LocalDateTime joinedAt, LocalDateTime completedAt) {}
+    public record CompletionRequest(boolean completed) {}
+    public record ReviewRequest(@NotNull @Min(1) @Max(5) Integer rating,
+                                @NotBlank @Size(max=500) String comment) {}
+    public record ReviewResponse(Long id, String author, int rating,
+                                 String comment, LocalDateTime createdAt) {}
+    public record ReviewOverview(double averageRating, int count, boolean canReview,
+                                 ReviewResponse myReview, List<ReviewResponse> reviews) {}
     public record StatsResponse(long activityCount, long joinedCount, long upcomingCount,
                                 List<CategoryCount> categories) {}
     public record CategoryCount(String category, long count) {}

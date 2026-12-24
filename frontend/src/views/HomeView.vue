@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import { store } from '../store'
 import ActivityCard from '../components/ActivityCard.vue'
+import ActivityFan from '../components/ActivityFan.vue'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 import AiRecommendationPanel from '../components/AiRecommendationPanel.vue'
 import { prefersReducedMotion } from '../motion'
@@ -49,11 +50,11 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
     <div v-if="loading" class="state">正在加载活动...</div>
     <div v-else-if="error" class="state error"><p>{{ error }}</p><button class="button" @click="load">重新加载</button></div>
     <div v-else-if="!activities.length" class="state"><strong>没有找到符合条件的活动</strong><p>换一个关键词或清除筛选条件试试。</p><button class="button secondary" @click="filters={keyword:'',category:'',status:'',sort:'soon'};load()">清除筛选</button></div>
-    <div v-else class="activity-grid"><ActivityCard v-for="a in activities" :key="a.id" :activity="a" /></div>
+    <ActivityFan v-else :activities="activities" />
   </section>
 
   <section v-if="recommendations.length" class="section tinted">
     <div class="section-heading"><div><h2>为你推荐</h2></div><p>根据你的报名偏好匹配活动类别</p></div>
-    <div class="activity-grid compact"><ActivityCard v-for="a in recommendations" :key="a.id" :activity="a" /></div>
+    <ActivityFan :activities="recommendations" />
   </section>
 </template>

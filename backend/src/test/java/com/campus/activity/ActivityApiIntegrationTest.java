@@ -112,4 +112,59 @@ class ActivityApiIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("登录已过期，请重新登录"));
     }
+
+    @Test void onlyConfirmedParticipantsCanReviewEndedActivity() throws Exception {
+        String studentLogin = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
+                .andReturn().getResponse().getContentAsString();
+        String adminLogin = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"admin\",\"password\":\"aDMIN@123456\"}"))
+                .andReturn().getResponse().getContentAsString();
+        long studentId = objectMapper.readTree(studentLogin).get("userId").asLong();
+        String studentAuth = "Bearer " + objectMapper.readTree(studentLogin).get("token").asText();
+        String adminAuth = "Bearer " + objectMapper.readTree(adminLogin).get("token").asText();
+        var data = new java.util.HashMap<String,Object>();
+        data.put("title", "评价权限测试活动"); data.put("category", "科技"); data.put("college", "全校");
+        data.put("startTime", LocalDateTime.now().plusDays(2).withNano(0).toString());
+        data.put("endTime", LocalDateTime.now().plusDays(2).plusHours(2).withNano(0).toString());
+        data.put("location", "测试楼"); data.put("organizer", "测试主办方");
+        data.put("image", "https://example.com/a.jpg"); data.put("description", "用于评价流程测试"); data.put("capacity", 10);
+        mvc.perform(post("/api/admin/activities").header("Authorization", adminAuth)
+                .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(data))).andExpect(status().isOk());
+        String list = mvc.perform(get("/api/admin/activities").header("Authorization", adminAuth))
+                .andReturn().getResponse().getContentAsString();
+        long activityId = -1;
+        for (var item : objectMapper.readTree(list)) if ("评价权限测试活动".equals(item.get("title").asText())) activityId = item.get("id").asLong();
+        if (activityId < 0) throw new AssertionError("测试活动未创建");
+        mvc.perform(post("/api/activities/{id}/join", activityId).header("Authorization", studentAuth))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/activities/{id}/reviews", activityId).header("Authorization", studentAuth)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"comment\":\"组织很好\"}"))
+                .andExpect(status().isBadRequest());
+        data.put("startTime", LocalDateTime.now().minusDays(2).withNano(0).toString());
+        data.put("endTime", LocalDateTime.now().minusDays(2).plusHours(2).withNano(0).toString());
+        mvc.perform(put("/api/admin/activities/{id}", activityId).header("Authorization", adminAuth)
+                .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(data))).andExpect(status().isOk());
+        mvc.perform(post("/api/activities/{id}/reviews", activityId).header("Authorization", studentAuth)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"comment\":\"组织很好\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/admin/activities/{id}/participants/{userId}/completion", activityId, studentId)
+                .header("Authorization", studentAuth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":true}")).andExpect(status().isForbidden());
+        mvc.perform(put("/api/admin/activities/{id}/participants/{userId}/completion", activityId, studentId)
+                .header("Authorization", adminAuth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":true}")).andExpect(status().isOk());
+        mvc.perform(post("/api/activities/{id}/reviews", activityId).header("Authorization", studentAuth)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"comment\":\"组织很好\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/activities/{id}/reviews", activityId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.count").value(1))
+                .andExpect(jsonPath("$.averageRating").value(5.0))
+                .andExpect(jsonPath("$.reviews[0].comment").value("组织很好"));
+        mvc.perform(put("/api/admin/activities/{id}/participants/{userId}/completion", activityId, studentId)
+                .header("Authorization", adminAuth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":false}")).andExpect(status().isConflict());
+        mvc.perform(delete("/api/admin/activities/{id}", activityId).header("Authorization", adminAuth))
+                .andExpect(status().isOk());
+    }
 }

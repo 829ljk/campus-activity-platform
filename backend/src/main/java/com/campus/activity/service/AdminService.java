@@ -3,17 +3,44 @@ package com.campus.activity.service;
 import com.campus.activity.dto.ApiDtos.*;
 import com.campus.activity.exception.ApiException;
 import com.campus.activity.model.Activity;
+import com.campus.activity.model.UserActivity;
 import com.campus.activity.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service @RequiredArgsConstructor
 public class AdminService {
     private final ActivityRepository activities;
     private final UserActivityRepository registrations;
     private final RecentViewRepository views;
+    private final ActivityReviewRepository reviews;
+
+    @Transactional(readOnly = true)
+    public List<ParticipantResponse> participants(Long activityId) {
+        if (!activities.existsById(activityId)) throw new ApiException(HttpStatus.NOT_FOUND, "活动不存在");
+        return registrations.findByActivityIdOrderByJoinedAtAsc(activityId).stream()
+                .map(ua -> new ParticipantResponse(ua.getUser().getId(), ua.getUser().getName(),
+                        ua.getUser().getStudentNo(), ua.getJoinedAt(), ua.getCompletedAt())).toList();
+    }
+
+    @Transactional
+    public MessageResponse setCompletion(Long activityId, Long userId, boolean completed) {
+        Activity activity = activities.findById(activityId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "活动不存在"));
+        if (!activity.getEndTime().isBefore(LocalDateTime.now()))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "活动结束后才能确认完成情况");
+        UserActivity registration = registrations.findByUserIdAndActivityId(userId, activityId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "未找到该学生的报名记录"));
+        if (!completed && reviews.existsByUserIdAndActivityId(userId, activityId))
+            throw new ApiException(HttpStatus.CONFLICT, "该学生已发表评价，不能直接撤销完成状态");
+        registration.setCompletedAt(completed ? LocalDateTime.now() : null);
+        registrations.save(registration);
+        return new MessageResponse(completed ? "已确认完成" : "已撤销完成确认");
+    }
 
     @Transactional
     public Activity save(Long id, ActivitySaveRequest request) {
@@ -49,6 +76,7 @@ public class AdminService {
     public void delete(Long id) {
         Activity activity = activities.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "活动不存在"));
+        reviews.deleteByActivityId(id);
         registrations.deleteByActivityId(id);
         views.deleteByActivityId(id);
         activities.delete(activity);

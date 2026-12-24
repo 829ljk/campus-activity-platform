@@ -18,6 +18,7 @@ public class UserActivity {
     private Activity activity;
     @Column(nullable = false)
     private LocalDateTime joinedAt;
+    private LocalDateTime completedAt;
 
     @PrePersist
     void prePersist() {

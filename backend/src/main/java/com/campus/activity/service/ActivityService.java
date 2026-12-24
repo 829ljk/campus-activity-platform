@@ -79,6 +79,8 @@ public class ActivityService {
     public MessageResponse cancel(Long activityId, Long userId) {
         UserActivity relation = userActivities.findByUserIdAndActivityId(userId, activityId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "未找到报名记录"));
+        if (!"upcoming".equals(activityStatus(relation.getActivity())))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "活动开始后不能取消报名或移出计划");
         userActivities.delete(relation);
         return new MessageResponse(relation.getActivity().getSourceUrl() == null ? "已取消报名" : "已移出个人计划");
     }
@@ -136,7 +138,9 @@ public class ActivityService {
     private ActivityResponse toResponse(Activity a, Long userId, Map<Long,Long> counts) {
         return new ActivityResponse(a.getId(),a.getTitle(),a.getCategory(),a.getCollege(),a.getStartTime(),a.getEndTime(),
                 a.getLocation(),a.getOrganizer(),a.getImage(),a.getDescription(),a.getCapacity(),counts.getOrDefault(a.getId(),0L),
-                userId != null && userActivities.existsByUserIdAndActivityId(userId,a.getId()),activityStatus(a),a.getSourceUrl());
+                userId != null && userActivities.existsByUserIdAndActivityId(userId,a.getId()),
+                userId != null && userActivities.findByUserIdAndActivityId(userId,a.getId())
+                        .map(ua -> ua.getCompletedAt() != null).orElse(false),activityStatus(a),a.getSourceUrl());
     }
     private String activityStatus(Activity a) {
         LocalDateTime now = LocalDateTime.now();
