@@ -42,7 +42,14 @@ public class SessionService {
     }
 
     public Long optionalId(String authorization) {
-        return authorization == null ? null : require(authorization).getId();
+        if (authorization == null || authorization.isBlank()) return null;
+        try {
+            return require(authorization).getId();
+        } catch (ApiException ignored) {
+            // 公开活动接口遇到旧浏览器遗留的过期令牌时仍应按游客加载；
+            // /api/me/** 和写操作继续通过 require/requireRole 返回 401。
+            return null;
+        }
     }
 
     public User requireRole(String authorization, String role) {

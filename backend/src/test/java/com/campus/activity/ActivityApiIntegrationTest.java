@@ -100,4 +100,16 @@ class ActivityApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].activity.title").exists())
                 .andExpect(jsonPath("$.items[0].reason").exists());
     }
+
+    @Test void expiredTokenStillAllowsPublicActivitiesButNotPrivatePages() throws Exception {
+        mvc.perform(get("/api/activities")
+                        .header("Authorization", "Bearer expired-or-old-session-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+
+        mvc.perform(get("/api/me/activities")
+                        .header("Authorization", "Bearer expired-or-old-session-token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("登录已过期，请重新登录"));
+    }
 }
