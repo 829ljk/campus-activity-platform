@@ -46,7 +46,7 @@ class ActivityApiIntegrationTest {
                 .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
                 .andReturn().getResponse().getContentAsString();
         String admin = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"admin\",\"password\":\"Admin@123456\"}"))
+                .content("{\"username\":\"admin\",\"password\":\"aDMIN@123456\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"))
                 .andReturn().getResponse().getContentAsString();
         String studentAuth = "Bearer " + objectMapper.readTree(student).get("token").asText();
