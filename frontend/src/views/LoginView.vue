@@ -16,7 +16,7 @@ async function submit(){
 <template>
   <section class="auth-page">
     <div class="auth-copy"><p class="eyebrow">WELCOME</p><h1>把校园生活<br/>装进自己的日程</h1><p>报名状态跨页面同步，刷新后仍可恢复。活动与个人资料均由后端持久化保存。</p><ul><li>搜索与多条件筛选</li><li>报名、取消与个人计划</li><li>最近浏览与兴趣推荐</li></ul></div>
-    <form class="auth-form" @submit.prevent="submit">
+    <form v-reveal class="auth-form" @submit.prevent="submit">
       <div class="tabs"><button type="button" :class="{active:mode==='login'}" @click="mode='login'">登录</button><button type="button" :class="{active:mode==='register'}" @click="mode='register'">注册</button></div>
       <h2>{{ mode==='login'?'欢迎回来':'创建校园账号' }}</h2>
       <label>用户名<input v-model.trim="form.username" required minlength="3" maxlength="40" /></label>

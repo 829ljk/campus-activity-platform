@@ -6,7 +6,7 @@ const dateText = computed(() => new Intl.DateTimeFormat('zh-CN',{month:'short',d
 </script>
 
 <template>
-  <article class="activity-card">
+  <article v-reveal class="activity-card">
     <RouterLink :to="`/activities/${activity.id}`" class="card-image-wrap">
       <img :src="activity.image" :alt="activity.title" class="card-image" />
       <span class="status" :class="activity.status">{{ status }}</span>

@@ -22,7 +22,7 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
 </script>
 
 <template>
-  <section class="hero">
+  <section v-reveal="{ y: 12 }" class="hero">
     <div class="hero-copy"><p class="eyebrow">EXPLORE YOUR CAMPUS</p><h1>好奇心出发，<br/><span>把校园过成故事。</span></h1><p>从一场讲座到一次志愿服务，发现值得参与的校园活动，和志同道合的人一起出发。</p><div class="hero-actions"><a href="#discover" class="button">探索活动 <span aria-hidden="true">↗</span></a><RouterLink to="/calendar" class="button secondary">查看活动日历</RouterLink></div><div class="hero-proof"><span class="proof-avatars" aria-hidden="true"><i>学</i><i>志</i><i>新</i></span><span>从这里开始，发现你的下一场精彩</span></div></div>
     <div class="hero-art" aria-label="校园活动精选">
       <div class="hero-feature" :style="featured ? { backgroundImage: `linear-gradient(180deg,rgba(14,19,42,.05),rgba(14,19,42,.82)),url(${featured.image})` } : {}"><span class="hero-feature-label">本周精选 · {{ featured?.category || '校园活动' }}</span><div><strong>{{ featured?.title || '发现你的校园活动' }}</strong><span>{{ featured?.location || '更多精彩，正在发生' }} <span aria-hidden="true">↗</span></span></div></div>
@@ -34,8 +34,8 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
   <AiRecommendationPanel />
 
   <section id="discover" class="section">
-    <div class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2>发现适合你的活动</h2></div><p>搜索、筛选并按时间或热度排序</p></div>
-    <SearchFilterBar v-model="filters" :categories="categories" @search="load" />
+    <div v-reveal class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2>发现适合你的活动</h2></div><p>搜索、筛选并按时间或热度排序</p></div>
+    <div v-reveal="{ delay: .08 }"><SearchFilterBar v-model="filters" :categories="categories" @search="load" /></div>
     <div v-if="loading" class="state">正在加载活动...</div>
     <div v-else-if="error" class="state error"><p>{{ error }}</p><button class="button" @click="load">重新加载</button></div>
     <div v-else-if="!activities.length" class="state"><strong>没有找到符合条件的活动</strong><p>换一个关键词或清除筛选条件试试。</p><button class="button secondary" @click="filters={keyword:'',category:'',status:'',sort:'soon'};load()">清除筛选</button></div>

@@ -1,0 +1,34 @@
+/* Translucent, tactile layer inspired by contemporary iOS materials. */
+:root { --glass: rgba(24, 42, 69, .66); --glass-edge: rgba(190, 226, 255, .18); }
+body { background-attachment: fixed; }
+.navbar { background: rgba(12, 25, 46, .72); border-bottom-color: var(--glass-edge); backdrop-filter: saturate(165%) blur(22px); -webkit-backdrop-filter: saturate(165%) blur(22px); }
+.navbar nav a, .menu-toggle, .user-badge, .icon-button { transition: background .24s ease, border-color .24s ease, color .24s ease, transform .24s ease; }
+.navbar nav a:hover, .navbar nav a.router-link-active { background: rgba(115, 208, 249, .14); }
+.hero, .page-header { isolation: isolate; overflow: hidden; }
+.hero { border-color: rgba(173, 221, 255, .23); border-radius: 32px; box-shadow: inset 0 1px rgba(255,255,255,.18), 0 30px 76px rgba(0, 8, 30, .38); }
+.hero::before, .page-header::after { pointer-events: none; }
+.hero-feature, .hero-metric, .hero-mini, .hero-feature-label { backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px); }
+.hero-metric, .hero-mini { background: rgba(25, 51, 79, .66); box-shadow: inset 0 1px rgba(255,255,255,.1); }
+.filter-bar, .activity-card, .auth-form, .profile-form, .join-panel, .official-list, .calendar, .state { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px rgba(255,255,255,.09), 0 18px 42px rgba(0, 7, 23, .2); backdrop-filter: saturate(145%) blur(20px); -webkit-backdrop-filter: saturate(145%) blur(20px); }
+.filter-bar, .auth-form, .profile-form, .join-panel, .official-list, .calendar { border-radius: 24px; }
+.activity-card { border-radius: 20px; transition: border-color .25s ease, box-shadow .25s ease, translate .3s cubic-bezier(.2,.8,.2,1); }
+.activity-card:hover { translate: 0 -5px; box-shadow: inset 0 1px rgba(255,255,255,.15), 0 25px 56px rgba(0, 8, 28, .34); }
+.recent-list a, .admin-row, .mini-empty, .stats-row div { background: rgba(35, 60, 88, .54); border-color: rgba(164, 213, 244, .14); box-shadow: inset 0 1px rgba(255,255,255,.06); }
+.filter-bar input, .filter-bar select, .auth-form input, .profile-form input, .profile-form textarea { background: rgba(7, 19, 38, .58); border-color: rgba(158, 211, 245, .19); color: #eff8ff; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.filter-bar :is(input, select):focus, .auth-form input:focus, .profile-form input:focus, .profile-form textarea:focus { background: rgba(13, 31, 52, .84); box-shadow: 0 0 0 4px rgba(76, 202, 239, .13); }
+.button, .button.secondary, .admin-row-actions button, .icon-button, .menu-toggle { transition: transform .22s cubic-bezier(.2,.8,.2,1), background .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.button { border-radius: 14px; box-shadow: inset 0 1px rgba(255,255,255,.48), 0 10px 25px rgba(29, 190, 225, .18); }
+.button.secondary { background: rgba(45, 85, 117, .48); border-color: rgba(157, 218, 245, .28); backdrop-filter: blur(12px); }
+.button:hover, .icon-button:hover, .menu-toggle:hover { transform: translateY(-2px); }
+.button:active, .icon-button:active, .menu-toggle:active, .admin-row-actions button:active { transform: scale(.97); }
+.tabs { background: rgba(9, 23, 41, .42); border: 1px solid rgba(169, 215, 245, .12); border-radius: 13px; padding: 3px; }
+.tabs button { border: 0; border-radius: 10px; transition: background .2s ease, color .2s ease; }
+.tabs button.active { border: 0; background: rgba(82, 184, 220, .2); color: #c6f6ff; box-shadow: inset 0 1px rgba(255,255,255,.13); }
+.demo-tip, .card-category, .status, .calendar-day > a { border-radius: 999px; }
+.page-header { box-shadow: inset 0 1px rgba(255,255,255,.13); }
+.calendar-day { background: rgba(10, 27, 46, .22); }
+.calendar-day.blank { background: rgba(4, 15, 29, .34); }
+.toast { border: 1px solid rgba(210,240,255,.18); border-radius: 16px; backdrop-filter: blur(18px); }
+@media (max-width: 950px) { .navbar nav { background: rgba(15, 32, 54, .9); border-color: var(--glass-edge); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); } }
+@media (max-width: 620px) { .hero { border-radius: 24px; } .filter-bar, .auth-form, .profile-form, .join-panel, .official-list, .calendar { border-radius: 19px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } .activity-card:hover { translate: none; } }

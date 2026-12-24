@@ -68,7 +68,7 @@ onMounted(load)
 <template>
   <section class="page-header"><p class="eyebrow">ADMIN</p><h1>活动管理</h1><p>管理员可发布、修改和删除校园活动</p></section>
   <div class="section admin-layout">
-    <form class="profile-form admin-form" @submit.prevent="save">
+    <form v-reveal class="profile-form admin-form" @submit.prevent="save">
       <h2>{{ editingId ? '编辑活动' : '发布新活动' }}</h2>
       <div class="form-grid">
         <label class="full">活动名称<input v-model.trim="form.title" required maxlength="120" /></label>
@@ -90,7 +90,7 @@ onMounted(load)
       <div class="admin-actions"><button class="button" :disabled="busy">{{ busy ? '保存中...' : editingId ? '保存修改' : '发布活动' }}</button><button v-if="editingId" type="button" class="button secondary" @click="reset">取消编辑</button></div>
     </form>
     <div class="admin-right">
-    <section class="admin-list official-list">
+    <section v-reveal="{ delay: .08 }" class="admin-list official-list">
       <div class="section-heading"><h2>学校官网候选通知</h2><button class="button small" :disabled="noticeLoading" @click="loadNotices">{{ noticeLoading ? '采集中...' : '从官网获取' }}</button></div>
       <p class="admin-note">来源：学校主站“通知公告”和“学术文化”，以及研究生院、数据科学学院、经管学院、生环学院、法学院、学生工作部等官方栏目。这里只保留近期且与活动相关的候选，共 {{ notices.length }} 条；先核对原文，再带入表单发布，不会自动发布或代替官网报名。</p>
       <div v-if="noticeError" class="state error">{{ noticeError }}</div>
@@ -100,7 +100,7 @@ onMounted(load)
         <button class="button small" :disabled="item.imported" @click="useNotice(item)">{{ item.imported ? '已发布' : '带入表单' }}</button>
       </article>
     </section>
-    <section class="admin-list">
+    <section v-reveal="{ delay: .12 }" class="admin-list">
       <div class="section-heading"><h2>活动列表</h2><span>共 {{ rows.length }} 场</span></div>
       <div v-if="loading" class="state">正在加载活动...</div>
       <div v-else-if="error" class="state error">{{ error }} <button class="button" @click="load">重试</button></div>

@@ -99,9 +99,6 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .hero-mini div { display: grid; gap: 7px; }
 .hero-mini strong { font-size: 13px; }
 .hero-mini div span { color: #d8d5ef; font-size: 11px; }
-.hero-copy { animation: rise-in .65s both; }
-.hero-art { animation: rise-in .75s .12s both; }
-@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
 .section { max-width: 1260px; padding: 78px 28px; }
 .section.tinted { background: #eeeff9; }
