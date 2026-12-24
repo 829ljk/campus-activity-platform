@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({ activities: { type: Array, required: true } })
+const layout = ref(localStorage.getItem('activity-layout') === 'shelf' ? 'shelf' : 'wave')
+function setLayout(value) { layout.value = value; localStorage.setItem('activity-layout', value) }
 const activeIndex = ref(Math.floor((props.activities.length - 1) / 2))
 const current = computed(() => props.activities[activeIndex.value])
 const visible = computed(() => props.activities.map((activity, index) => ({ activity, index, offset: index - activeIndex.value }))
@@ -22,13 +24,14 @@ const dateText = value => new Intl.DateTimeFormat('zh-CN', { month:'short', day:
 </script>
 
 <template>
-  <section v-if="current" class="activity-fan" aria-label="活动唱片浏览" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)" @keydown.up.prevent="step(-1)" @keydown.down.prevent="step(1)">
+  <section v-if="current" class="activity-fan" :data-layout="layout" aria-label="活动唱片浏览" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)" @keydown.up.prevent="step(-1)" @keydown.down.prevent="step(1)">
+    <div class="fan-toolbar"><span>活动档案 / {{ activities.length }} 场</span><div class="fan-layout-switch" role="group" aria-label="唱片排列方式"><button type="button" :aria-pressed="layout === 'wave'" @click="setLayout('wave')">Wave</button><button type="button" :aria-pressed="layout === 'shelf'" @click="setLayout('shelf')">Shelf</button></div></div>
     <div class="fan-stage" @touchstart.passive="startTouch" @touchend.passive="endTouch">
       <button v-for="item in visible" :key="item.activity.id" type="button" class="fan-disc"
         :data-offset="item.offset" :style="{ zIndex: 10 - Math.abs(item.offset), '--offset': item.offset, '--distance': Math.abs(item.offset) }"
         :aria-pressed="item.index === activeIndex" :aria-label="`查看活动：${item.activity.title}`"
         @click="activeIndex = item.index">
-        <span class="case-shell" aria-hidden="true"><span class="case-hinge"></span><span class="case-disc"><img :src="item.activity.image" alt="" class="card-image" /><span class="disc-hub"></span></span><span class="case-glint"></span></span>
+        <span class="case-shell" aria-hidden="true"><span class="case-hinge"></span><span class="case-disc"><img :src="item.activity.image" alt="" class="card-image" /><span class="disc-hub"></span></span><span class="case-glint"></span></span><span class="fan-spine" aria-hidden="true">{{ item.activity.title }}</span>
       </button>
     </div>
     <div class="fan-timeline"><button type="button" :disabled="activeIndex === 0" aria-label="上一个活动" @click="step(-1)">←</button><span>{{ String(activeIndex + 1).padStart(2, '0') }} / {{ String(activities.length).padStart(2, '0') }}</span><button type="button" :disabled="activeIndex === activities.length - 1" aria-label="下一个活动" @click="step(1)">→</button></div>
