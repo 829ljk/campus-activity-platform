@@ -19,7 +19,7 @@ public class AdminService {
     public Activity save(Long id, ActivitySaveRequest request) {
         if (!request.endTime().isAfter(request.startTime()))
             throw new ApiException(HttpStatus.BAD_REQUEST, "结束时间必须晚于开始时间");
-        Activity activity = id == null ? new Activity() : activities.findById(id)
+        Activity activity = id == null ? new Activity() : activities.findByIdForUpdate(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "活动不存在"));
         if (id != null && registrations.countByActivityId(id) > request.capacity())
             throw new ApiException(HttpStatus.BAD_REQUEST, "名额不能小于当前报名人数");

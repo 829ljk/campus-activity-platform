@@ -8,16 +8,21 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 @Service @RequiredArgsConstructor
 public class ActivityService {
+    private static final int JOIN_LOCK_STRIPES = 256;
     private final ActivityRepository activities;
     private final UserActivityRepository userActivities;
     private final RecentViewRepository recentViews;
     private final UserService userService;
+    private final TransactionTemplate transactions;
+    private final ReentrantLock[] joinLocks = createJoinLocks();
 
     @Transactional(readOnly = true)
     public List<ActivityResponse> list(Long userId, String keyword, String category, String status, String sort) {
@@ -43,10 +48,25 @@ public class ActivityService {
         return toResponse(activity, userId, joinedCounts());
     }
 
-    @Transactional
     public MessageResponse join(Long activityId, Long userId) {
+        ReentrantLock lock = joinLock(activityId);
+        lock.lock();
+        try {
+            // Release the local lock only after TransactionTemplate commits or rolls
+            // back. The database row lock still protects deployments with multiple
+            // application instances.
+            return Objects.requireNonNull(transactions.execute(status -> joinInTransaction(activityId, userId)));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private MessageResponse joinInTransaction(Long activityId, Long userId) {
+        // This must be the first database read in the transaction. Under MySQL's
+        // REPEATABLE READ isolation, a snapshot created before waiting for the row
+        // lock could otherwise miss the registration committed by the previous waiter.
+        Activity activity = requiredActivityForUpdate(activityId);
         User user = userService.required(userId);
-        Activity activity = requiredActivity(activityId);
         if (!"upcoming".equals(activityStatus(activity))) throw new ApiException(HttpStatus.BAD_REQUEST, "该活动当前不能报名");
         if (userActivities.existsByUserIdAndActivityId(userId, activityId))
             return new MessageResponse(activity.getSourceUrl() == null ? "你已报名该活动" : "已加入个人计划");
@@ -107,6 +127,9 @@ public class ActivityService {
     private Activity requiredActivity(Long id) {
         return activities.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "活动不存在"));
     }
+    private Activity requiredActivityForUpdate(Long id) {
+        return activities.findByIdForUpdate(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "活动不存在"));
+    }
     private Map<Long, Long> joinedCounts() {
         return userActivities.countGroupedByActivity().stream().collect(Collectors.toMap(r -> (Long) r[0], r -> (Long) r[1]));
     }
@@ -127,5 +150,15 @@ public class ActivityService {
         return Comparator.comparing(Activity::getStartTime);
     }
     private boolean blank(String text) { return text == null || text.isBlank(); }
-}
 
+    private ReentrantLock joinLock(Long activityId) {
+        int index = Math.floorMod(Long.hashCode(activityId), JOIN_LOCK_STRIPES);
+        return joinLocks[index];
+    }
+
+    private static ReentrantLock[] createJoinLocks() {
+        ReentrantLock[] locks = new ReentrantLock[JOIN_LOCK_STRIPES];
+        for (int i = 0; i < locks.length; i++) locks[i] = new ReentrantLock();
+        return locks;
+    }
+}
