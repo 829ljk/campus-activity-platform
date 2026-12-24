@@ -38,7 +38,7 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
   </section>
 
   <section v-if="featured" class="section featured-section" aria-label="最近活动">
-    <RouterLink :to="`/activities/${featured.id}`" class="featured-link"><img :src="featured.image" :alt="featured.title" /><div><span>最近活动 · {{ featured.category }}</span><h2>{{ featured.title }}</h2><p>{{ featured.location }}</p><strong>查看活动详情 ↗</strong></div></RouterLink>
+    <div class="featured-archive"><div class="featured-archive-copy"><span>最近活动</span><h2>打开一张活动唱片，<br/>找到下一段校园记忆。</h2><p>从活动封面开始浏览，点开唱片盒查看完整介绍与报名信息。</p></div><ActivityCard :activity="featured" /></div>
   </section>
 
   <AiRecommendationPanel />
