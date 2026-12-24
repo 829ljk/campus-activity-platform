@@ -5,6 +5,26 @@ $frontendDir = Join-Path $projectRoot 'frontend'
 $cmdExe = Join-Path ([Environment]::GetFolderPath('System')) 'cmd.exe'
 $backendPort = if ($env:CAMPUS_BACKEND_PORT) { [int]$env:CAMPUS_BACKEND_PORT } else { 8082 }
 $frontendPort = if ($env:CAMPUS_FRONTEND_PORT) { [int]$env:CAMPUS_FRONTEND_PORT } else { 5174 }
+
+# 可选的本机私密配置；文件已在 .gitignore 中排除，不打印、不提交任何值。
+$localEnvPath = Join-Path $projectRoot '.env.local'
+if (Test-Path -LiteralPath $localEnvPath) {
+  foreach ($line in Get-Content -LiteralPath $localEnvPath -Encoding UTF8) {
+    $entry = $line.Trim()
+    if (-not $entry -or $entry.StartsWith('#')) { continue }
+    $separator = $entry.IndexOf('=')
+    if ($separator -lt 1) { continue }
+    $name = $entry.Substring(0, $separator).Trim()
+    $value = $entry.Substring($separator + 1).Trim()
+    if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+      $value = $value.Substring(1, $value.Length - 2)
+    }
+    if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
+      [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+    }
+  }
+}
+
 $env:SERVER_PORT = [string]$backendPort
 $env:BACKEND_PORT = [string]$backendPort
 $env:FRONTEND_PORT = [string]$frontendPort

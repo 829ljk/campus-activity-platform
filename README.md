@@ -57,6 +57,8 @@ $env:CHATECNU_MODEL="ecnu-plus"
 
 默认调用学校开放接口 `https://chat.ecnu.edu.cn/open/api/v1/chat/completions`。令牌不会下发给浏览器。未配置令牌或学校接口暂时不可用时，系统会明确显示并切换到本地关键词推荐，不会假装是 ChatECNU 的结果。接口格式见[学校授权文档](https://developer.ecnu.edu.cn/vitepress/llm/authorization.html)与[结构化输出文档](https://developer.ecnu.edu.cn/vitepress/llm/api/structuredoutput.html)。
 
+Windows 本地开发也可以把变量写入项目根目录的 `.env.local`，`一键启动.cmd` 会自动读取。该文件已在 `.gitignore` 中排除，不要改成 `.env.example` 或提交到 Git。
+
 ### 方式一：Windows 一键启动（无需 Docker，推荐新手）
 
 双击根目录的 `一键启动.cmd`。脚本会依次拉起后端与前端，并自动打开 `http://localhost:5174/`。数据存放在 `backend/data/` 的 H2 文件数据库中，重启后仍保留。
