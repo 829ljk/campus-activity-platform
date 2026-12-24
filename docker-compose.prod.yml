@@ -36,6 +36,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       CORS_ORIGIN: ${PUBLIC_ORIGIN}
       TZ: Asia/Shanghai
+      CHATECNU_API_KEY: ${CHATECNU_API_KEY:-}
+      CHATECNU_MODEL: ${CHATECNU_MODEL:-ecnu-plus}
+      CHATECNU_BASE_URL: ${CHATECNU_BASE_URL:-https://chat.ecnu.edu.cn/open/api/v1}
+      CHATECNU_TIMEOUT_SECONDS: ${CHATECNU_TIMEOUT_SECONDS:-45}
     depends_on:
       mysql:
         condition: service_healthy

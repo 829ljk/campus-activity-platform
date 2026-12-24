@@ -14,6 +14,7 @@
 | GET | `/api/me/activities` | 我的活动 |
 | GET | `/api/me/recent` | 最近浏览 |
 | GET | `/api/me/recommendations` | 偏好推荐 |
+| POST | `/api/ai/recommendations` | 根据学生输入的想法或兴趣，调用 ChatECNU 推荐活动 |
 | GET | `/api/users/me` | 读取个人资料 |
 | PUT | `/api/users/me` | 保存个人资料 |
 | GET | `/api/stats` | 活动与个人统计 |
@@ -28,3 +29,11 @@
 管理员演示账号：`admin / aDMIN@123456`。学生演示账号：`demo / 123456`。这些固定账号仅用于课程演示；对外部署前应修改密码，并考虑持久化会话、完整的登录保护和 HTTPS。
 
 `GET /api/admin/official-notices` 汇总学校主站与多个官方子站的近期活动候选，不会写入数据库。服务端会合并重复标题并过滤已明确结束或发布时间过久的通知；时间、地点仍可能因海报图片或登录保护而缺失，需要管理员核对。管理员确认后，可把 `sourceUrl` 连同活动信息提交至创建接口。来源仅接受 `https://*.ecnu.edu.cn/` 官方页面，或学校官方栏目转发的 `https://mp.weixin.qq.com/s/` 微信原文。带 `sourceUrl` 的活动在学生端显示官方原文链接，“加入我的计划”仅表示本平台的个人收藏，不构成学校官方报名。
+
+`POST /api/ai/recommendations` 仅允许登录学生调用，请求体为：
+
+```json
+{ "preference": "我喜欢摄影，也想认识喜欢户外和科技的朋友" }
+```
+
+后端只把即将开始且学生尚未加入的活动发给学校 ChatECNU，并再次校验模型返回的活动 ID，随后返回 `provider`、`summary`、`items[].activity`、`items[].reason` 和 `items[].score`。`provider` 为 `CHATECNU` 表示结果来自学校模型；为 `LOCAL` 表示令牌未配置或学校接口不可用，系统已明确降级到本地关键词匹配。每名学生每分钟最多提交 6 次。

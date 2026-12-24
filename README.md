@@ -1,6 +1,6 @@
 # 拾光校园 · 校园活动发现与个人计划平台
 
-面向高校学生的活动浏览与个人计划平台。用户可以注册登录、搜索筛选校园活动、查看详情、报名或取消报名、管理"我的活动"、维护个人资料，并通过月历、最近浏览与兴趣推荐规划校园生活。
+面向高校学生的活动浏览与个人计划平台。用户可以注册登录、搜索筛选校园活动、查看详情、报名或取消报名、管理"我的活动"、维护个人资料，并通过月历、最近浏览和 ChatECNU AI 对话式推荐规划校园生活。
 
 这是一个**开放协作**的项目，欢迎任何人fork 后提交改进。参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
@@ -22,6 +22,7 @@
 | 用户账户 | 学生注册、学生与管理员登录、随机会话令牌 | 登录注册页 |
 | 活动管理 | 管理员发布、修改、删除活动 | 管理员页 |
 | 官网候选 | 汇总主站及多个学院、学生部门官方栏目，筛选近期活动后由管理员核对发布 | 管理员页 |
+| AI 智能推荐 | 输入想法、兴趣或近期目标，由学校 ChatECNU 从可加入活动中推荐并解释理由 | 首页 |
 | 我的活动 | 已报名活动列表、取消报名、空状态提示 | 我的活动 |
 | 个人中心 | 资料查看与修改、最近浏览、报名统计 | 个人中心 |
 | 扩展视图 | 月历展示活动分布、按报名偏好的兴趣推荐 | 活动日历 |
@@ -33,7 +34,7 @@
 | 层次 | 技术 |
 | --- | --- |
 | 前端 | Vue 3.5、Vue Router 4.5、Axios 1.8、Vite 6.3 |
-| 后端 | Java 17、Spring Boot 3.4、Spring MVC、Spring Data JPA、Bean Validation、Jsoup |
+| 后端 | Java 17、Spring Boot 3.4、Spring MVC、Spring Data JPA、Bean Validation、Jsoup、ChatECNU OpenAI 兼容接口 |
 | 数据库 | MySQL 8.4；免 Docker 模式与自动化测试使用 H2 |
 | 密码存储 | BCrypt 哈希 |
 | 构建 | Maven Wrapper、npm |
@@ -44,6 +45,17 @@
 ### 前置环境
 
 JDK 17+、Node.js 20+、npm 10+。若使用 MySQL 模式还需 MySQL 8.0+ 或 Docker Desktop。
+
+### 配置 ChatECNU（可选）
+
+登录 [ChatECNU](https://chat.ecnu.edu.cn)，点击左下角头像中的“我的令牌”创建个人令牌，然后把令牌只配置在后端环境变量中：
+
+```powershell
+$env:CHATECNU_API_KEY="sk-你的个人令牌"
+$env:CHATECNU_MODEL="ecnu-plus"
+```
+
+默认调用学校开放接口 `https://chat.ecnu.edu.cn/open/api/v1/chat/completions`。令牌不会下发给浏览器。未配置令牌或学校接口暂时不可用时，系统会明确显示并切换到本地关键词推荐，不会假装是 ChatECNU 的结果。接口格式见[学校授权文档](https://developer.ecnu.edu.cn/vitepress/llm/authorization.html)与[结构化输出文档](https://developer.ecnu.edu.cn/vitepress/llm/api/structuredoutput.html)。
 
 ### 方式一：Windows 一键启动（无需 Docker，推荐新手）
 
@@ -86,7 +98,7 @@ BACKEND_PORT=8081 npm run dev
 上面三种都是"每个人在自己电脑上跑，各自一份数据"。如果想让所有人访问同一个网址、看到同一份活动和报名记录，需要把系统部署到一台公网服务器：
 
 ```bash
-cp .env.prod.example .env.prod   # 改密码和 PUBLIC_ORIGIN
+cp .env.prod.example .env.prod   # 改密码、PUBLIC_ORIGIN 和 CHATECNU_API_KEY
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 

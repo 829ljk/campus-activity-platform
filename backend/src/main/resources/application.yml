@@ -22,4 +22,8 @@ logging:
 
 app:
   cors-origin: ${CORS_ORIGIN:http://localhost:5173}
-
+  chatecnu:
+    base-url: ${CHATECNU_BASE_URL:https://chat.ecnu.edu.cn/open/api/v1}
+    api-key: ${CHATECNU_API_KEY:}
+    model: ${CHATECNU_MODEL:ecnu-plus}
+    timeout-seconds: ${CHATECNU_TIMEOUT_SECONDS:45}

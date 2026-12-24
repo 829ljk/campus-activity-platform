@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import java.time.LocalDateTime;
 
-@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
+@SpringBootTest(properties = "app.chatecnu.api-key=") @AutoConfigureMockMvc @ActiveProfiles("test")
 class ActivityApiIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper objectMapper;
@@ -80,5 +80,24 @@ class ActivityApiIntegrationTest {
         mvc.perform(get("/api/activities/{id}",id)).andExpect(status().isNotFound());
         mvc.perform(post("/api/activities/{id}/join",1).header("Authorization",adminAuth))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test void studentCanRequestAiRecommendationAndUnauthenticatedUserCannot() throws Exception {
+        String auth = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String token = objectMapper.readTree(auth).get("token").asText();
+
+        mvc.perform(post("/api/ai/recommendations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"preference\":\"我喜欢摄影和校园漫步\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/ai/recommendations")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"preference\":\"我喜欢摄影和校园漫步\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.provider").value("LOCAL"))
+                .andExpect(jsonPath("$.items[0].activity.title").exists())
+                .andExpect(jsonPath("$.items[0].reason").exists());
     }
 }

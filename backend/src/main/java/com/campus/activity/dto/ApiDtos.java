@@ -45,5 +45,9 @@ public final class ApiDtos {
                                           String category, String startTime, String location,
                                           String organizer, String description, String image,
                                           boolean imported) {}
-}
 
+    public record AiRecommendationRequest(@NotBlank @Size(max=500) String preference) {}
+    public record AiRecommendationItem(ActivityResponse activity, String reason, int score) {}
+    public record AiRecommendationResponse(String provider, String summary,
+                                           List<AiRecommendationItem> items, String notice) {}
+}

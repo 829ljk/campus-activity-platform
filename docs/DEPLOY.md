@@ -31,7 +31,7 @@
 
 ### 已安装本机 MySQL、Java、Node.js 和 nginx 的 Ubuntu 服务器
 
-如果已经按本机方式完成构建，并在 `/etc/campus-activity.env` 保存了 `DB_USERNAME`、`DB_PASSWORD`，可运行 `scripts/deploy-native-ubuntu.sh`。脚本会设置 systemd 后端服务、nginx 的静态页面和 `/api/` 转发，并将公开的默认管理员密码更换为随机密码。新密码仅保存在服务器的 `/root/campus-admin-credentials`，不要截图或上传该文件。此前生成的前端文件位于 `frontend/dist/`，后端 jar 位于 `backend/target/`。
+如果已经按本机方式完成构建，并在 `/etc/campus-activity.env` 保存了数据库配置，可运行 `scripts/deploy-native-ubuntu.sh`。启用 AI 推荐时，在该文件追加 `CHATECNU_API_KEY=sk-...`、`CHATECNU_MODEL=ecnu-plus`。脚本会设置 systemd 后端服务、nginx 的静态页面和 `/api/` 转发，并将公开的默认管理员密码更换为随机密码。新密码仅保存在服务器的 `/root/campus-admin-credentials`，不要截图或上传该文件。此前生成的前端文件位于 `frontend/dist/`，后端 jar 位于 `backend/target/`。
 
 ```bash
 cd /opt/campus-activity-platform
@@ -114,6 +114,15 @@ MYSQL_ROOT_PASSWORD=一串随机强密码
 DB_PASSWORD=另一串随机强密码
 PUBLIC_ORIGIN=http://你的服务器公网IP
 ```
+
+启用 ChatECNU AI 推荐时，登录 `https://chat.ecnu.edu.cn`，从左下角头像的“我的令牌”获取令牌，并写入同一个 `.env.prod`：
+
+```ini
+CHATECNU_API_KEY=sk-你的个人令牌
+CHATECNU_MODEL=ecnu-plus
+```
+
+令牌只在后端使用，不会发送到浏览器。未填写令牌时 AI 区域仍会提供本地关键词匹配，并明确标记为本地降级。
 
 生成随机密码：
 

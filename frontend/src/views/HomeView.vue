@@ -4,6 +4,7 @@ import api from '../api'
 import { store } from '../store'
 import ActivityCard from '../components/ActivityCard.vue'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
+import AiRecommendationPanel from '../components/AiRecommendationPanel.vue'
 
 const activities = ref([]), recommendations = ref([]), loading = ref(true), error = ref('')
 const filters = ref({ keyword:'', category:'', status:'', sort:'soon' })
@@ -30,6 +31,8 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
     </div>
   </section>
 
+  <AiRecommendationPanel />
+
   <section id="discover" class="section">
     <div class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2>发现适合你的活动</h2></div><p>搜索、筛选并按时间或热度排序</p></div>
     <SearchFilterBar v-model="filters" :categories="categories" @search="load" />
@@ -44,4 +47,3 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
     <div class="activity-grid compact"><ActivityCard v-for="a in recommendations" :key="a.id" :activity="a" /></div>
   </section>
 </template>
-
