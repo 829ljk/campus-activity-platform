@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Slf4j
 @Service @RequiredArgsConstructor
 public class AiRecommendationService {
     private static final int MAX_CANDIDATES = 30;
@@ -74,11 +76,16 @@ public class AiRecommendationService {
         String preference = normalizePreference(rawPreference);
         enforceRateLimit(userId);
 
-        List<ActivityResponse> candidates = activityService
-                .list(userId, null, null, "upcoming", "soon").stream()
-                .filter(activity -> !activity.joined() && activity.joinedCount() < activity.capacity())
-                .limit(MAX_CANDIDATES)
-                .toList();
+        List<ActivityResponse> candidates;
+        try {
+            candidates = activityService.list(userId, null, null, "upcoming", "soon").stream()
+                    .filter(activity -> !activity.joined() && activity.joinedCount() < activity.capacity())
+                    .limit(MAX_CANDIDATES)
+                    .toList();
+        } catch (RuntimeException exception) {
+            log.error("Unable to load activities for AI recommendation", exception);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "暂时无法读取可推荐活动，请稍后重试");
+        }
         if (candidates.isEmpty()) {
             return new AiRecommendationResponse("LOCAL", "当前没有尚未加入且即将开始的活动可供推荐。",
                     List.of(), "可以先关注活动列表，或者取消已有计划后再试。");
@@ -94,7 +101,8 @@ public class AiRecommendationService {
             AiRecommendationResponse response = parseAiResponse(content, candidates);
             if (response != null) return response;
             return localFallback(preference, candidates, "ChatECNU 未返回可用的活动编号，本次已切换为本地推荐。");
-        } catch (ChatEcnuException | JsonProcessingException exception) {
+        } catch (RuntimeException | JsonProcessingException exception) {
+            log.warn("ChatECNU recommendation failed; using local fallback: {}", exception.getClass().getSimpleName());
             return localFallback(preference, candidates, "ChatECNU 暂时不可用，本次已切换为本地关键词推荐。");
         }
     }

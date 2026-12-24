@@ -1,11 +1,13 @@
 package com.campus.activity.exception;
 
 import com.campus.activity.dto.ApiDtos.MessageResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.MissingRequestHeaderException;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
@@ -27,7 +29,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<MessageResponse> handleOther(Exception e) {
+        log.error("Unhandled API exception", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse("服务器暂时无法处理请求"));
     }
 }
-

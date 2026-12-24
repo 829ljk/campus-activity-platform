@@ -87,6 +87,25 @@ class AiRecommendationServiceTest {
     }
 
     @Test
+    void fallsBackWhenAiAdapterThrowsAnUnexpectedRuntimeException() {
+        when(activityService.list(12L, null, null, "upcoming", "soon"))
+                .thenReturn(List.of(activity(2L, "校园摄影漫步", "社团", "主题拍摄")));
+        ChatEcnuGateway gateway = new ChatEcnuGateway() {
+            @Override public boolean isConfigured() { return true; }
+            @Override public String completeJson(String systemPrompt, String userPrompt, ObjectNode schema) {
+                throw new IllegalStateException("unexpected client failure");
+            }
+        };
+        AiRecommendationService service = new AiRecommendationService(activityService, gateway, new ObjectMapper());
+
+        AiRecommendationResponse response = service.recommend(12L, "想拍照");
+
+        assertEquals("LOCAL", response.provider());
+        assertEquals(2L, response.items().get(0).activity().id());
+        assertTrue(response.notice().contains("暂时不可用"));
+    }
+
+    @Test
     void limitsEachStudentToSixRequestsPerMinute() {
         when(activityService.list(10L, null, null, "upcoming", "soon"))
                 .thenReturn(List.of(activity(2L, "校园摄影漫步", "社团", "主题拍摄")));
