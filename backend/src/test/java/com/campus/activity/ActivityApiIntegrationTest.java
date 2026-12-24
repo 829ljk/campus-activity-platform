@@ -57,7 +57,7 @@ class ActivityApiIntegrationTest {
                 "title","测试管理员活动", "category","科技", "college","全校",
                 "startTime",start, "endTime",end, "location","测试楼", "organizer","管理员",
                 "image","https://example.com/a.jpg", "description","用于权限测试", "capacity",20));
-        activityData.put("sourceUrl", "https://www.ecnu.edu.cn/info/1034/73780.htm");
+        activityData.put("sourceUrl", "https://dase.ecnu.edu.cn/3f/12/c41469a802578/page.htm");
         String body = objectMapper.writeValueAsString(activityData);
         mvc.perform(post("/api/admin/activities").header("Authorization",studentAuth)
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());

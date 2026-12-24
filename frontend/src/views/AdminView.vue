@@ -83,19 +83,20 @@ onMounted(load)
         <label class="full">图片链接<input v-model.trim="form.image" type="url" required maxlength="500" /></label>
         <label>{{ form.sourceUrl ? '计划人数上限（非官网名额）' : '活动名额' }}<input v-model.number="form.capacity" type="number" min="1" required /></label>
         <label class="full">活动介绍<textarea v-model.trim="form.description" required rows="4" /></label>
-        <label v-if="form.sourceUrl" class="full">官网原文<input v-model.trim="form.sourceUrl" type="url" required maxlength="500" /></label>
+        <label v-if="form.sourceUrl" class="full">官方原文<input v-model.trim="form.sourceUrl" type="url" required maxlength="500" /></label>
       </div>
       <p v-if="timeError" id="end-time-error" class="time-error" role="alert">⚠ 结束时间必须晚于开始时间，请调整后再保存活动。</p>
-      <p v-if="form.sourceUrl" class="admin-note">请打开官网原文核对开始、结束时间和地点。这里的“加入计划”不是学校官方报名。</p>
+      <p v-if="form.sourceUrl" class="admin-note">请打开官方原文核对开始、结束时间和地点。这里的“加入计划”不是学校官方报名。</p>
       <div class="admin-actions"><button class="button" :disabled="busy">{{ busy ? '保存中...' : editingId ? '保存修改' : '发布活动' }}</button><button v-if="editingId" type="button" class="button secondary" @click="reset">取消编辑</button></div>
     </form>
     <div class="admin-right">
     <section class="admin-list official-list">
       <div class="section-heading"><h2>学校官网候选通知</h2><button class="button small" :disabled="noticeLoading" @click="loadNotices">{{ noticeLoading ? '采集中...' : '从官网获取' }}</button></div>
-      <p class="admin-note">来源：华东师范大学官网“通知公告”和“学术文化”。先核对原文，再带入表单发布；不会自动发布或代替官网报名。</p>
+      <p class="admin-note">来源：学校主站“通知公告”和“学术文化”，以及研究生院、数据科学学院、经管学院、生环学院、法学院、学生工作部等官方栏目。这里只保留近期且与活动相关的候选，共 {{ notices.length }} 条；先核对原文，再带入表单发布，不会自动发布或代替官网报名。</p>
       <div v-if="noticeError" class="state error">{{ noticeError }}</div>
+      <div v-else-if="!noticeLoading && !notices.length" class="state">当前没有需要核对的近期活动候选，可稍后再次获取。</div>
       <article v-for="item in notices" :key="item.sourceUrl" class="official-row">
-        <div><strong>{{ item.title }}</strong><p>{{ item.sourceName }} · {{ item.startTime ? item.startTime.replace('T',' ') : '活动时间待核对' }} · {{ item.location || '地点待核对' }}</p><a :href="item.sourceUrl" target="_blank" rel="noopener noreferrer">查看官网原文 ↗</a></div>
+        <div><strong>{{ item.title }}</strong><p>{{ item.sourceName }} · {{ item.startTime ? item.startTime.replace('T',' ') : '活动时间待核对' }} · {{ item.location || '地点待核对' }}</p><a :href="item.sourceUrl" target="_blank" rel="noopener noreferrer">查看官方原文 ↗</a></div>
         <button class="button small" :disabled="item.imported" @click="useNotice(item)">{{ item.imported ? '已发布' : '带入表单' }}</button>
       </article>
     </section>
