@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import { notify } from '../store'
 
@@ -9,6 +9,9 @@ const blank = () => ({ title:'', category:'科技', college:'全校', startTime:
   location:'', organizer:'', image:'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
   description:'', capacity:100, sourceUrl:'' })
 const form = ref(blank())
+const endTimeInput = ref(null)
+const timeError = computed(() => Boolean(form.value.startTime && form.value.endTime
+  && form.value.endTime <= form.value.startTime))
 
 async function load() {
   loading.value = true; error.value = ''
@@ -41,8 +44,10 @@ function useNotice(item) {
   notify('已带入表单，请核对时间、地点和内容后发布')
 }
 async function save() {
-  if (new Date(form.value.endTime) <= new Date(form.value.startTime)) {
-    notify('结束时间必须晚于开始时间','error'); return
+  if (timeError.value) {
+    endTimeInput.value?.focus()
+    notify('结束时间必须晚于开始时间','error')
+    return
   }
   busy.value = true
   try {
@@ -70,7 +75,9 @@ onMounted(load)
         <label>类别<input v-model.trim="form.category" required maxlength="40" /></label>
         <label>面向学院<input v-model.trim="form.college" required maxlength="100" /></label>
         <label>开始时间<input v-model="form.startTime" type="datetime-local" required /></label>
-        <label>结束时间<input v-model="form.endTime" type="datetime-local" required /></label>
+        <label>结束时间<input ref="endTimeInput" v-model="form.endTime" type="datetime-local" required
+          :class="{ 'time-invalid': timeError }" :aria-invalid="timeError"
+          :aria-describedby="timeError ? 'end-time-error' : undefined" /></label>
         <label>地点<input v-model.trim="form.location" required maxlength="120" /></label>
         <label>主办方<input v-model.trim="form.organizer" required maxlength="120" /></label>
         <label class="full">图片链接<input v-model.trim="form.image" type="url" required maxlength="500" /></label>
@@ -78,6 +85,7 @@ onMounted(load)
         <label class="full">活动介绍<textarea v-model.trim="form.description" required rows="4" /></label>
         <label v-if="form.sourceUrl" class="full">官网原文<input v-model.trim="form.sourceUrl" type="url" required maxlength="500" /></label>
       </div>
+      <p v-if="timeError" id="end-time-error" class="time-error" role="alert">⚠ 结束时间必须晚于开始时间，请调整后再保存活动。</p>
       <p v-if="form.sourceUrl" class="admin-note">请打开官网原文核对开始、结束时间和地点。这里的“加入计划”不是学校官方报名。</p>
       <div class="admin-actions"><button class="button" :disabled="busy">{{ busy ? '保存中...' : editingId ? '保存修改' : '发布活动' }}</button><button v-if="editingId" type="button" class="button secondary" @click="reset">取消编辑</button></div>
     </form>
