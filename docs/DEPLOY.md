@@ -166,7 +166,7 @@ curl http://localhost/api/activities
 curl -I http://localhost
 ```
 
-浏览器访问 `http://你的公网IP`，用 `demo / 123456` 登录。管理员账号是 `admin / Admin@123456`，登录后能进管理端。
+浏览器访问 `http://你的公网IP`，用 `demo / 123456` 登录。管理员账号是 `admin / aDMIN@123456`，登录后能进管理端。
 
 ## 四、常用运维命令
 
@@ -228,7 +228,7 @@ docker exec -i campus-activity-mysql-1 \
 国内服务器用 IP 直接访问不需要备案；用域名对外提供 Web 服务需要 ICP 备案，否则会被拦截。
 
 **5. 默认密码要改。**
-`demo / 123456` 和 `admin / Admin@123456` 是公开在 README 里的，部署到公网后任何人都能登进管理端。至少要在部署后立刻改掉 admin 的密码，或者删掉这个演示账号。
+`demo / 123456` 和 `admin / aDMIN@123456` 是公开在 README 里的，部署到公网后任何人都能登进管理端。至少要在部署后立刻改掉 admin 的密码，或者删掉这个演示账号。
 
 ## 六、加 HTTPS（可选）
 

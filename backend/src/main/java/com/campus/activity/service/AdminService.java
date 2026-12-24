@@ -34,8 +34,9 @@ public class AdminService {
         activity.setDescription(request.description());
         activity.setCapacity(request.capacity());
         if (request.sourceUrl() != null && !request.sourceUrl().isBlank()) {
-            if (!request.sourceUrl().startsWith("https://www.ecnu.edu.cn/info/"))
-                throw new ApiException(HttpStatus.BAD_REQUEST, "来源链接必须是华东师范大学官网通知详情页");
+            if (!OfficialSourceUrlPolicy.isAcceptedIntakeUrl(request.sourceUrl()))
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "来源链接必须是华东师范大学官方页面，或学校官方栏目转发的微信原文");
             if ((id == null || !request.sourceUrl().equals(activity.getSourceUrl()))
                     && activities.existsBySourceUrl(request.sourceUrl()))
                 throw new ApiException(HttpStatus.CONFLICT, "这条官网通知已经发布");
