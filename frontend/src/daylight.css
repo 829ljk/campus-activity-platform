@@ -9,8 +9,8 @@ html[data-theme="light"] .user-badge, html[data-theme="light"] .menu-toggle { ba
 html[data-theme="light"] .menu-toggle span { background: #33333d; }
 html[data-theme="light"] .theme-toggle { background: #fff; border-color: #e1e1e5; color: #17171b; }
 html[data-theme="light"] .hero { background: radial-gradient(circle at 50% 80%, rgba(103,112,210,.1), transparent 43%), #fff; }
-html[data-theme="light"] .hero h1, html[data-theme="light"] .featured-archive-copy h2, html[data-theme="light"] .section-heading h2, html[data-theme="light"] .card-body h3, html[data-theme="light"] .detail-main h2, html[data-theme="light"] .auth-copy h1 { color: #141418; }
-html[data-theme="light"] .hero .hero-copy > p:not(.eyebrow), html[data-theme="light"] .featured-archive-copy p, html[data-theme="light"] .section-heading > p, html[data-theme="light"] .detail-main > p, html[data-theme="light"] .auth-copy > p:not(.eyebrow) { color: #62626c; }
+html[data-theme="light"] .hero h1, html[data-theme="light"] .section-heading h2, html[data-theme="light"] .card-body h3, html[data-theme="light"] .detail-main h2, html[data-theme="light"] .auth-copy h1 { color: #141418; }
+html[data-theme="light"] .hero .hero-copy > p:not(.eyebrow), html[data-theme="light"] .section-heading > p, html[data-theme="light"] .detail-main > p, html[data-theme="light"] .auth-copy > p:not(.eyebrow) { color: #62626c; }
 html[data-theme="light"] .button.secondary, html[data-theme="light"] .hero-actions .button.secondary { background: #fff; border-color: #c9cad4; color: #242430; }
 html[data-theme="light"] .button.secondary:hover, html[data-theme="light"] .hero-actions .button.secondary:hover { background: #f0f1ff; color: #17171b; }
 html[data-theme="light"] .section.tinted, html[data-theme="light"] .page-header, html[data-theme="light"] .auth-page { background: #f7f7f9; }
@@ -19,15 +19,11 @@ html[data-theme="light"] .category-grid button { background: #fff; color: #17171
 html[data-theme="light"] .category-grid button:hover { background: #f1f2ff; }
 html[data-theme="light"] .filter-bar, html[data-theme="light"] .activity-card, html[data-theme="light"] .state, html[data-theme="light"] .auth-form, html[data-theme="light"] .profile-form, html[data-theme="light"] .join-panel, html[data-theme="light"] .official-list, html[data-theme="light"] .calendar, html[data-theme="light"] .admin-row, html[data-theme="light"] .recent-list a, html[data-theme="light"] .mini-empty, html[data-theme="light"] .stats-row div { background: #fff; border-color: #e1e1e6; color: #17171b; }
 html[data-theme="light"] .filter-bar input, html[data-theme="light"] .filter-bar select, html[data-theme="light"] .auth-form input, html[data-theme="light"] .profile-form input, html[data-theme="light"] .profile-form textarea, html[data-theme="light"] .review-form textarea { background: #fafafd; border-color: #dedee5; color: #17171b; }
-html[data-theme="light"] .state strong, html[data-theme="light"] .fan-details h3 { color: #17171b; }
-html[data-theme="light"] .state, html[data-theme="light"] .card-line, html[data-theme="light"] .card-meta, html[data-theme="light"] .card-footer, html[data-theme="light"] .fan-details p, html[data-theme="light"] .fan-toolbar, html[data-theme="light"] .fan-timeline { color: #62626e; }
-html[data-theme="light"] .tabs, html[data-theme="light"] .fan-layout-switch { background: #f1f1f3; border-color: #e5e5e9; }
-html[data-theme="light"] .tabs button.active, html[data-theme="light"] .fan-layout-switch button[aria-pressed="true"] { background: #fff; color: #17171b; }
-html[data-theme="light"] .fan-layout-switch button { color: #686875; }
-html[data-theme="light"] .fan-details, html[data-theme="light"] .featured-archive, html[data-theme="light"] footer, html[data-theme="light"] .card-footer { border-color: #dedee4; }
-html[data-theme="light"] .fan-timeline button { background: #fff; color: #17171b; border-color: #dedee4; }
-html[data-theme="light"] .fan-disc .case-shell { box-shadow: inset 0 0 0 4px rgba(255,255,255,.35), inset 0 0 0 7px rgba(100,105,125,.08), 2px 7px 0 rgba(130,140,160,.14), 13px 22px 34px rgba(25,25,35,.18); }
-html[data-theme="light"] .activity-fan[data-layout="shelf"] .fan-disc[data-offset="0"] .fan-spine { background: linear-gradient(90deg, rgba(132,140,160,.26), rgba(255,255,255,.8) 32%, rgba(200,205,220,.55)); border-color: #c6c9d1; color: #17171b; box-shadow: 8px 16px 24px rgba(30,30,40,.15); }
+html[data-theme="light"] .state strong { color: #17171b; }
+html[data-theme="light"] .state, html[data-theme="light"] .card-line, html[data-theme="light"] .card-meta, html[data-theme="light"] .card-footer { color: #62626e; }
+html[data-theme="light"] .tabs { background: #f1f1f3; border-color: #e5e5e9; }
+html[data-theme="light"] .tabs button.active { background: #fff; color: #17171b; }
+html[data-theme="light"] footer, html[data-theme="light"] .card-footer { border-color: #dedee4; }
 html[data-theme="light"] .weekday, html[data-theme="light"] .calendar-day, html[data-theme="light"] .calendar-day.blank { background: #fff; border-color: #e3e3e8; color: #464656; }
 html[data-theme="light"] .calendar-day > span, html[data-theme="light"] .admin-row p, html[data-theme="light"] .admin-row small, html[data-theme="light"] .join-panel > p, html[data-theme="light"] .join-panel > small, html[data-theme="light"] .info-list dt, html[data-theme="light"] footer { color: #676772; }
 html[data-theme="light"] .ai-recommend-section .ai-command-shell { background: #fff !important; border-color: #dedee5 !important; }

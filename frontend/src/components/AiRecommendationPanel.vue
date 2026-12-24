@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import api from '../api'
 import { notify, store } from '../store'
-import ActivityCard from './ActivityCard.vue'
+import ActivityMosaic from './ActivityMosaic.vue'
 
 const preference = ref('')
 const result = ref(null)
@@ -98,15 +98,14 @@ async function submit() {
       </div>
       <div class="ai-notice" :class="{ fallback: result.provider !== 'CHATECNU' }">{{ result.notice }}</div>
       <div v-if="!result.items.length" class="state"><strong>暂时没有匹配活动</strong><p>可以换一种描述，或先去活动列表看看。</p></div>
-      <div v-else class="ai-result-grid">
-        <article v-for="item in result.items" :key="item.activity.id" class="ai-result-card">
-          <ActivityCard :activity="item.activity" />
+      <ActivityMosaic v-else :activities="result.items.map(item => item.activity)">
+        <template #reason="{ index }">
           <div class="ai-reason-panel">
-            <div><span>匹配理由</span><strong>{{ item.score }}<small>%</small></strong></div>
-            <p>{{ item.reason }}</p>
+            <div><span>匹配理由</span><strong>{{ result.items[index].score }}<small>%</small></strong></div>
+            <p>{{ result.items[index].reason }}</p>
           </div>
-        </article>
-      </div>
+        </template>
+      </ActivityMosaic>
     </template>
   </section>
 </template>
@@ -147,10 +146,6 @@ async function submit() {
 .ai-provider.fallback { border-color: #f0dfbd; color: #8a5a14; background: #fff7e8; }
 .ai-notice { margin-bottom: 22px; padding: 11px 14px; border-radius: 10px; color: #5b50b4; background: #f1efff; font-size: 12px; }
 .ai-notice.fallback { color: #855814; background: #fff5df; }
-.ai-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.ai-result-card { overflow: hidden; border: 1px solid #dedcf0; border-radius: 14px; background: #fff; box-shadow: 0 12px 35px rgba(30,34,78,.07); }
-.ai-result-card :deep(.activity-card) { border: 0; border-radius: 0; box-shadow: none; }
-.ai-result-card :deep(.activity-card:hover) { transform: none; box-shadow: none; }
 .ai-reason-panel { padding: 17px 20px 20px; border-top: 1px solid #eceaf6; background: linear-gradient(135deg, #f8f7ff, #fff); }
 .ai-reason-panel > div { display: flex; align-items: center; justify-content: space-between; color: #5a4fc0; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 .ai-reason-panel strong { color: #29284f; font-size: 22px; letter-spacing: -.04em; }
@@ -168,7 +163,6 @@ async function submit() {
 @media (max-width: 900px) {
   .ai-command-shell { grid-template-columns: 1fr; gap: 30px; padding: 34px; }
   .ai-command-copy h2 { max-width: 680px; }
-  .ai-result-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .ai-recommend-section { padding: 18px 16px 32px; }

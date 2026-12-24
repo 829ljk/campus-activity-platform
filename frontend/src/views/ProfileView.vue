@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import api from '../api'
 import { store, setUser, notify } from '../store'
-import ActivityCard from '../components/ActivityCard.vue'
 const form=ref({}), recent=ref([]), stats=ref(null), loading=ref(true), saving=ref(false), error=ref('')
 onMounted(async()=>{try{const [p,r,s]=await Promise.all([api.get('/users/me'),api.get('/me/recent'),api.get('/stats')]);form.value=p.data;recent.value=r.data;stats.value=s.data}catch(e){error.value=e.message}finally{loading.value=false}})
 async function save(){saving.value=true;try{const{data}=await api.put('/users/me',form.value);setUser({...store.user,name:data.name});notify('个人资料已保存')}catch(e){notify(e.message,'error')}finally{saving.value=false}}
