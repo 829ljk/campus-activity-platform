@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import { store } from '../store'
 import ActivityCard from '../components/ActivityCard.vue'
@@ -8,6 +8,7 @@ import SearchFilterBar from '../components/SearchFilterBar.vue'
 const activities = ref([]), recommendations = ref([]), loading = ref(true), error = ref('')
 const filters = ref({ keyword:'', category:'', status:'', sort:'soon' })
 const categories = ref(['文艺','科技','志愿服务','体育','就业','社团','公益','学术','交流'])
+const featured = computed(() => activities.value.find(a => a.status === 'upcoming') || activities.value[0])
 async function load() {
   loading.value = true; error.value = ''
   try {
@@ -21,8 +22,12 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
 
 <template>
   <section class="hero">
-    <div><p class="eyebrow">CAMPUS MOMENTS</p><h1>让每一次校园相遇<br/>都值得期待</h1><p>发现讲座、比赛、志愿服务与社团活动，把感兴趣的日程收进个人计划。</p><div class="hero-actions"><a href="#discover" class="button">浏览活动</a><RouterLink to="/calendar" class="button secondary">查看日历</RouterLink></div></div>
-    <div class="hero-art"><div class="sun"></div><div class="poster"><span>校园活动</span><strong>{{ activities.length }}</strong><small>场活动等你探索</small></div></div>
+    <div class="hero-copy"><p class="eyebrow">EXPLORE YOUR CAMPUS</p><h1>好奇心出发，<br/><span>把校园过成故事。</span></h1><p>从一场讲座到一次志愿服务，发现值得参与的校园活动，和志同道合的人一起出发。</p><div class="hero-actions"><a href="#discover" class="button">探索活动 <span aria-hidden="true">↗</span></a><RouterLink to="/calendar" class="button secondary">查看活动日历</RouterLink></div><div class="hero-proof"><span class="proof-avatars" aria-hidden="true"><i>学</i><i>志</i><i>新</i></span><span>从这里开始，发现你的下一场精彩</span></div></div>
+    <div class="hero-art" aria-label="校园活动精选">
+      <div class="hero-feature" :style="featured ? { backgroundImage: `linear-gradient(180deg,rgba(14,19,42,.05),rgba(14,19,42,.82)),url(${featured.image})` } : {}"><span class="hero-feature-label">本周精选 · {{ featured?.category || '校园活动' }}</span><div><strong>{{ featured?.title || '发现你的校园活动' }}</strong><span>{{ featured?.location || '更多精彩，正在发生' }} <span aria-hidden="true">↗</span></span></div></div>
+      <div class="hero-metric"><span>发现更多可能</span><strong>{{ activities.length }}<small>场活动</small></strong><span>从今天开始探索 ↗</span></div>
+      <div class="hero-mini"><span class="hero-mini-icon" aria-hidden="true">✦</span><div><strong>你的校园计划</strong><span>探索 · 参与 · 记录</span></div></div>
+    </div>
   </section>
 
   <section id="discover" class="section">

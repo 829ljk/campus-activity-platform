@@ -12,11 +12,11 @@ const dateText = computed(() => new Intl.DateTimeFormat('zh-CN',{month:'short',d
       <span class="status" :class="activity.status">{{ status }}</span>
     </RouterLink>
     <div class="card-body">
-      <div class="card-meta"><span>{{ activity.sourceUrl ? '华师大官网 · ' : '' }}{{ activity.category }}</span><span>{{ activity.joinedCount }} 人{{ activity.sourceUrl ? '加入计划' : '报名' }}</span></div>
+      <div class="card-meta"><span class="card-category">{{ activity.sourceUrl ? '华师大官网 · ' : '' }}{{ activity.category }}</span><span>{{ activity.joinedCount }} 人{{ activity.sourceUrl ? '加入计划' : '报名' }}</span></div>
       <h3><RouterLink :to="`/activities/${activity.id}`">{{ activity.title }}</RouterLink></h3>
-      <p class="card-line">📅 {{ dateText }}</p>
-      <p class="card-line">📍 {{ activity.location }}</p>
-      <div class="card-footer"><span>{{ activity.organizer }}</span><span v-if="activity.joined" class="joined-mark">{{ activity.sourceUrl ? '已加入计划' : '已报名' }}</span></div>
+      <p class="card-line"><span class="card-line-icon" aria-hidden="true">◷</span>{{ dateText }}</p>
+      <p class="card-line"><span class="card-line-icon" aria-hidden="true">⌖</span>{{ activity.location }}</p>
+      <div class="card-footer"><span>{{ activity.organizer }}</span><span v-if="activity.joined" class="joined-mark">{{ activity.sourceUrl ? '已加入计划' : '已报名' }}</span><RouterLink v-else :to="`/activities/${activity.id}`" class="card-arrow" :aria-label="`查看${activity.title}详情`">↗</RouterLink></div>
     </div>
   </article>
 </template>
