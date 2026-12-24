@@ -6,6 +6,7 @@ import './premium.css'
 import './tech.css'
 import './liquid.css'
 import './direction.css'
+import './mindflow.css'
 import { reveal } from './motion'
 
 createApp(App).use(router).directive('reveal', reveal).mount('#app')

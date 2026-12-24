@@ -5,11 +5,17 @@ import { store } from '../store'
 import ActivityCard from '../components/ActivityCard.vue'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 import AiRecommendationPanel from '../components/AiRecommendationPanel.vue'
+import { prefersReducedMotion } from '../motion'
 
 const activities = ref([]), recommendations = ref([]), loading = ref(true), error = ref('')
 const filters = ref({ keyword:'', category:'', status:'', sort:'soon' })
 const categories = ref(['文艺','科技','志愿服务','体育','就业','社团','公益','学术','交流'])
 const featured = computed(() => activities.value.find(a => a.status === 'upcoming') || activities.value[0])
+async function chooseCategory(category) {
+  filters.value = { ...filters.value, category }
+  await load()
+  document.getElementById('discover')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+}
 async function load() {
   loading.value = true; error.value = ''
   try {
@@ -23,10 +29,16 @@ onMounted(async () => { load(); if(store.user) try { recommendations.value=(awai
 
 <template>
   <section v-reveal="{ y: 12 }" class="hero">
-    <div class="hero-copy"><span class="hero-index">拾光校园 / 活动发现</span><h1>今天的校园，<br/><span>有什么值得去？</span></h1><p>讲座、演出、志愿服务与社团活动，找到你想参与的那一场。</p><div class="hero-actions"><a href="#discover" class="button">浏览活动</a><RouterLink to="/calendar" class="button secondary">按日期查看</RouterLink></div><div class="hero-proof">活动由平台管理员发布 · 可按类别和时间筛选</div></div>
-    <div class="hero-art" aria-label="校园活动精选">
-      <div class="hero-feature" :style="featured?.image ? { backgroundImage: `linear-gradient(180deg,rgba(4,15,31,.06),rgba(4,15,31,.88)),url(${featured.image})` } : {}"><span class="hero-feature-label">最近活动 · {{ featured?.category || '校园活动' }}</span><div><strong>{{ featured?.title || '活动正在更新' }}</strong><span>{{ featured?.location || '浏览下方活动列表' }}</span><RouterLink v-if="featured" :to="`/activities/${featured.id}`" class="feature-link">查看活动详情 <span aria-hidden="true">→</span></RouterLink></div></div>
-    </div>
+    <div class="hero-copy"><h1>让每一天的校园生活<br/><span>都有值得期待的事</span></h1><p>从讲座、社团到志愿服务，在这里找到下一场想参加的活动。</p><div class="hero-actions"><a href="#discover" class="button">探索活动 <span aria-hidden="true">↗</span></a><RouterLink to="/calendar" class="button secondary">查看日历</RouterLink></div></div>
+  </section>
+
+  <section class="section category-section" aria-labelledby="category-title">
+    <div class="section-heading"><h2 id="category-title">从兴趣出发，<span>找到你的活动</span></h2><p>选择感兴趣的类别，直接查看对应活动。</p></div>
+    <div class="category-grid"><button v-for="(category, index) in categories.slice(0, 8)" :key="category" type="button" @click="chooseCategory(category)"><small>{{ String(index + 1).padStart(2, '0') }}</small><strong>{{ category }}</strong><span aria-hidden="true">↗</span></button></div>
+  </section>
+
+  <section v-if="featured" class="section featured-section" aria-label="最近活动">
+    <RouterLink :to="`/activities/${featured.id}`" class="featured-link"><img :src="featured.image" :alt="featured.title" /><div><span>最近活动 · {{ featured.category }}</span><h2>{{ featured.title }}</h2><p>{{ featured.location }}</p><strong>查看活动详情 ↗</strong></div></RouterLink>
   </section>
 
   <AiRecommendationPanel />
