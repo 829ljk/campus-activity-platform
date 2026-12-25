@@ -2,8 +2,12 @@
 import { computed, ref } from 'vue'
 import api from '../api'
 import { notify, store } from '../store'
-import ActivityMosaic from './ActivityMosaic.vue'
+import ActivityBrowser from './ActivityBrowser.vue'
 
+import { matchesCampus } from '../campus'
+const props = defineProps({ campus:String, activities:Array })
+defineEmits(['joined'])
+const matches = computed(() => (result.value?.items || []).filter(item => matchesCampus(item.activity, props.campus)))
 const preference = ref('')
 const result = ref(null)
 const loading = ref(false)
@@ -88,7 +92,7 @@ async function submit() {
       <div class="ai-result-heading">
         <div>
           <p class="ai-eyebrow"><span aria-hidden="true">✦</span> YOUR PICKS</p>
-          <h2>为你找到 {{ result.items.length }} 场活动</h2>
+          <h2>为你找到 {{ matches.length }} 场活动</h2>
           <p>{{ result.summary }}</p>
         </div>
         <div class="ai-provider" :class="{ fallback: result.provider !== 'CHATECNU' }">
@@ -97,15 +101,15 @@ async function submit() {
         </div>
       </div>
       <div class="ai-notice" :class="{ fallback: result.provider !== 'CHATECNU' }">{{ result.notice }}</div>
-      <div v-if="!result.items.length" class="state"><strong>暂时没有匹配活动</strong><p>可以换一种描述，或先去活动列表看看。</p></div>
-      <ActivityMosaic v-else :activities="result.items.map(item => item.activity)">
+      <div v-if="!matches.length" class="state"><strong>暂时没有匹配活动</strong><p>可切换校区或换一种描述再试。</p></div>
+      <ActivityBrowser v-else :activities="matches.map(item => activities.find(a => a.id === item.activity.id) || item.activity)" @joined="$emit('joined', $event)">
         <template #reason="{ index }">
           <div class="ai-reason-panel">
-            <div><span>匹配理由</span><strong>{{ result.items[index].score }}<small>%</small></strong></div>
-            <p>{{ result.items[index].reason }}</p>
+            <div><span>匹配理由</span><strong>{{ matches[index].score }}<small>%</small></strong></div>
+            <p>{{ matches[index].reason }}</p>
           </div>
         </template>
-      </ActivityMosaic>
+      </ActivityBrowser>
     </template>
   </section>
 </template>

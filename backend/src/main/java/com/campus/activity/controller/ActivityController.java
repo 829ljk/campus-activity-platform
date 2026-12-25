@@ -27,8 +27,8 @@ public class ActivityController {
     @GetMapping("/activities")
     public List<ActivityResponse> list(@RequestHeader(value="Authorization", required=false) String authorization,
             @RequestParam(required=false) String keyword, @RequestParam(required=false) String category,
-            @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="soon") String sort) {
-        return service.list(sessions.optionalId(authorization), keyword, category, status, sort);
+            @RequestParam(required=false) String campus, @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="soon") String sort) {
+        return service.list(sessions.optionalId(authorization), keyword, category, status, sort, campus);
     }
     @GetMapping("/activities/{id}") public ActivityResponse detail(@PathVariable Long id,
             @RequestHeader(value="Authorization", required=false) String authorization) {

@@ -5,14 +5,14 @@ import { store, setUser, notify } from '../store'
 import api from '../api'
 const router = useRouter()
 const menuOpen = ref(false)
-const theme = ref(localStorage.getItem('campus-theme') === 'light' ? 'light' : 'dark')
+const theme = ref(localStorage.getItem('campus-theme') === 'dark' ? 'dark' : 'light')
 function toggleTheme() { theme.value = theme.value === 'dark' ? 'light' : 'dark'; localStorage.setItem('campus-theme', theme.value); document.documentElement.dataset.theme = theme.value }
 async function logout() { try { await api.post('/auth/logout') } catch {} setUser(null); notify('已退出登录'); router.push('/') }
 </script>
 
 <template>
   <header class="navbar">
-    <RouterLink to="/" class="brand" @click="menuOpen = false"><span class="brand-mark">拾</span><span>拾光校园<small>CAMPUS LIFE</small></span></RouterLink>
+    <RouterLink to="/" class="brand" @click="menuOpen = false"><svg class="book" viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M26 37Q18 29 2 34L9 15Q20 15 26 26Q32 15 43 15L50 34Q34 29 26 37ZM26 37V26M8 25Q18 23 26 32Q34 23 44 25"/><path fill="#478b72" stroke="none" d="M25 18Q8 16 13 3Q26 4 25 18M27 14Q25 2 40 1Q40 12 27 14"/></svg><span>拾光校园</span></RouterLink>
     <nav :class="{ 'nav-open': menuOpen }" aria-label="主导航">
       <RouterLink to="/" @click="menuOpen = false">活动发现</RouterLink>
       <RouterLink to="/calendar" @click="menuOpen = false">活动日历</RouterLink>

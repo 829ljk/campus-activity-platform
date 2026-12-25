@@ -1,15 +1,21 @@
 <script setup>
-const props = defineProps({ modelValue: Object, categories: Array })
-const emit = defineEmits(['update:modelValue','search'])
-function update(key, value) { emit('update:modelValue', { ...props.modelValue, [key]: value }) }
+const filters = defineModel({ required: true })
+defineProps({ categories: Array })
+defineEmits(['search'])
 </script>
-
 <template>
-  <form class="filter-bar" @submit.prevent="$emit('search')">
-    <label class="search-input"><span>⌕</span><input :value="modelValue.keyword" @input="update('keyword',$event.target.value)" placeholder="搜索活动名称或主办方" /></label>
-    <select :value="modelValue.category" @change="update('category',$event.target.value)"><option value="">全部类别</option><option v-for="c in categories" :key="c" :value="c">{{ c }}</option></select>
-    <select :value="modelValue.status" @change="update('status',$event.target.value)"><option value="">全部状态</option><option value="upcoming">即将开始</option><option value="ongoing">进行中</option><option value="ended">已结束</option></select>
-    <select :value="modelValue.sort" @change="update('sort',$event.target.value)"><option value="soon">时间最近</option><option value="popular">最受欢迎</option><option value="latest">时间最晚</option></select>
-    <button class="button" type="submit">搜索</button>
+  <form class="event-search" @submit.prevent="$emit('search')">
+    <div class="kind-tabs" role="group" aria-label="活动类别">
+      <button v-for="kind in ['', ...categories.slice(0,4)]" :key="kind" type="button"
+        :aria-pressed="filters.category === kind" @click="filters.category = kind">{{ kind || '全部活动' }}</button>
+      <select aria-label="更多类别" :value="categories.slice(4).includes(filters.category) ? filters.category : ''"
+        @change="filters.category = $event.target.value">
+        <option value="">更多</option><option v-for="kind in categories.slice(4)" :key="kind">{{ kind }}</option>
+      </select>
+    </div>
+    <div class="event-keyword">
+      <button aria-label="搜索活动" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+      <input v-model="filters.keyword" type="search" placeholder="搜索活动或主办方" aria-label="搜索活动或主办方" />
+    </div>
   </form>
 </template>

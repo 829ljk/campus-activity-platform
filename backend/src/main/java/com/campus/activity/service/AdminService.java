@@ -3,6 +3,7 @@ package com.campus.activity.service;
 import com.campus.activity.dto.ApiDtos.*;
 import com.campus.activity.exception.ApiException;
 import com.campus.activity.model.Activity;
+import com.campus.activity.model.Campus;
 import com.campus.activity.model.UserActivity;
 import com.campus.activity.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,10 @@ public class AdminService {
         activity.setStartTime(request.startTime());
         activity.setEndTime(request.endTime());
         activity.setLocation(request.location());
+        String inferred = Campus.infer(request.location());
+        if (inferred != null && request.campus() != null && !inferred.equals(request.campus()))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "活动地点与所选校区不一致，请核对");
+        activity.setCampus(request.campus());
         activity.setOrganizer(request.organizer());
         activity.setImage(request.image());
         activity.setDescription(request.description());

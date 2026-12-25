@@ -9,8 +9,9 @@ import './direction.css'
 import './mindflow.css'
 import './reviews.css'
 import './daylight.css'
+import './spring.css'
 import { reveal } from './motion'
 
-document.documentElement.dataset.theme = localStorage.getItem('campus-theme') === 'light' ? 'light' : 'dark'
+document.documentElement.dataset.theme = localStorage.getItem('campus-theme') === 'dark' ? 'dark' : 'light'
 createApp(App).use(router).directive('reveal', reveal).mount('#app')
 

@@ -22,6 +22,13 @@ public class Activity {
     private LocalDateTime endTime;
     @Column(nullable = false, length = 120)
     private String location;
+    @Column(length = 8)
+    private String campus;
+
+    public String resolvedCampus() {
+        return campus == null ? Campus.infer(location) : campus;
+    }
+
     @Column(nullable = false, length = 120)
     private String organizer;
     @Column(nullable = false, length = 500)

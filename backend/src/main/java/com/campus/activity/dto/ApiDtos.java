@@ -25,7 +25,7 @@ public final class ApiDtos {
     public record ActivityResponse(Long id, String title, String category, String college,
                                    LocalDateTime startTime, LocalDateTime endTime, String location,
                                    String organizer, String image, String description, Integer capacity,
-                                   long joinedCount, boolean joined, boolean completed, String status, String sourceUrl) {}
+                                   long joinedCount, boolean joined, boolean completed, String status, String sourceUrl, String campus) {}
     public record ParticipantResponse(Long userId, String name, String studentNo,
                                       LocalDateTime joinedAt, LocalDateTime completedAt) {}
     public record CompletionRequest(boolean completed) {}
@@ -49,11 +49,14 @@ public final class ApiDtos {
                                       @NotBlank @Size(max=500) String image,
                                       @NotBlank String description,
                                       @NotNull @Min(1) Integer capacity,
-                                      @Size(max=500) String sourceUrl) {}
+                                      @Size(max=500) String sourceUrl,
+                                      @Pattern(regexp="普陀|闵行|临港", message="请选择有效校区") String campus) {}
     public record OfficialNoticeCandidate(String title, String sourceUrl, String sourceName,
                                           String category, String startTime, String location,
                                           String organizer, String description, String image,
-                                          boolean imported) {}
+                                          boolean imported) {
+        public String getCampus() { return com.campus.activity.model.Campus.infer(location); }
+    }
 
     public record AiRecommendationRequest(@NotBlank @Size(max=500) String preference) {}
     public record AiRecommendationItem(ActivityResponse activity, String reason, int score) {}

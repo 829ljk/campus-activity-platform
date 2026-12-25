@@ -26,8 +26,14 @@ public class ActivityService {
 
     @Transactional(readOnly = true)
     public List<ActivityResponse> list(Long userId, String keyword, String category, String status, String sort) {
+        return list(userId, keyword, category, status, sort, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActivityResponse> list(Long userId, String keyword, String category, String status, String sort, String campus) {
         Map<Long, Long> counts = joinedCounts();
         return activities.findAll().stream()
+                .filter(a -> blank(campus) || campus.equals(a.resolvedCampus()))
                 .filter(a -> blank(keyword) || a.getTitle().toLowerCase().contains(keyword.trim().toLowerCase())
                         || a.getOrganizer().toLowerCase().contains(keyword.trim().toLowerCase()))
                 .filter(a -> blank(category) || a.getCategory().equals(category))
@@ -140,7 +146,7 @@ public class ActivityService {
                 a.getLocation(),a.getOrganizer(),a.getImage(),a.getDescription(),a.getCapacity(),counts.getOrDefault(a.getId(),0L),
                 userId != null && userActivities.existsByUserIdAndActivityId(userId,a.getId()),
                 userId != null && userActivities.findByUserIdAndActivityId(userId,a.getId())
-                        .map(ua -> ua.getCompletedAt() != null).orElse(false),activityStatus(a),a.getSourceUrl());
+                        .map(ua -> ua.getCompletedAt() != null).orElse(false),activityStatus(a),a.getSourceUrl(),a.resolvedCampus());
     }
     private String activityStatus(Activity a) {
         LocalDateTime now = LocalDateTime.now();

@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS activities (
   start_time DATETIME NOT NULL,
   end_time DATETIME NOT NULL,
   location VARCHAR(120) NOT NULL,
+  campus VARCHAR(8),
   organizer VARCHAR(120) NOT NULL,
   image VARCHAR(500) NOT NULL,
   description TEXT NOT NULL,

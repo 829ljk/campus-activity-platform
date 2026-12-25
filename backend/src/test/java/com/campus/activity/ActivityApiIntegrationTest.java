@@ -57,6 +57,7 @@ class ActivityApiIntegrationTest {
                 "title","测试管理员活动", "category","科技", "college","全校",
                 "startTime",start, "endTime",end, "location","测试楼", "organizer","管理员",
                 "image","https://example.com/a.jpg", "description","用于权限测试", "capacity",20));
+        activityData.put("campus", "临港");
         activityData.put("sourceUrl", "https://dase.ecnu.edu.cn/3f/12/c41469a802578/page.htm");
         String body = objectMapper.writeValueAsString(activityData);
         mvc.perform(post("/api/admin/activities").header("Authorization",studentAuth)
@@ -65,6 +66,10 @@ class ActivityApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().is4xxClientError());
         mvc.perform(post("/api/admin/activities").header("Authorization",adminAuth)
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        mvc.perform(get("/api/activities").param("keyword","测试管理员活动").param("campus","临港"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].campus").value("临港"));
+        mvc.perform(get("/api/activities").param("keyword","测试管理员活动").param("campus","闵行"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
         String list = mvc.perform(get("/api/admin/activities").header("Authorization",adminAuth))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         long id = -1;
@@ -127,10 +132,14 @@ class ActivityApiIntegrationTest {
         data.put("title", "评价权限测试活动"); data.put("category", "科技"); data.put("college", "全校");
         data.put("startTime", LocalDateTime.now().plusDays(2).withNano(0).toString());
         data.put("endTime", LocalDateTime.now().plusDays(2).plusHours(2).withNano(0).toString());
-        data.put("location", "测试楼"); data.put("organizer", "测试主办方");
+        data.put("location", "共青场篮球场"); data.put("organizer", "测试主办方");
         data.put("image", "https://example.com/a.jpg"); data.put("description", "用于评价流程测试"); data.put("capacity", 10);
         mvc.perform(post("/api/admin/activities").header("Authorization", adminAuth)
                 .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(data))).andExpect(status().isOk());
+        mvc.perform(get("/api/activities").param("keyword","评价权限测试活动").param("campus","普陀"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].campus").value("普陀"));
+        mvc.perform(get("/api/activities").param("keyword","评价权限测试活动").param("campus","闵行"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
         String list = mvc.perform(get("/api/admin/activities").header("Authorization", adminAuth))
                 .andReturn().getResponse().getContentAsString();
         long activityId = -1;

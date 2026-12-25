@@ -3,11 +3,16 @@ import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import { notify } from '../store'
 
+import ActivityPhoto from '../components/ActivityPhoto.vue'
+import CampusTabs from '../components/CampusTabs.vue'
+import { matchesCampus, campuses, venue } from '../campus'
+const campus = ref('')
+const visibleRows = computed(() => rows.value.filter(a => matchesCampus(a, campus.value)))
 const rows = ref([]), busy = ref(false), loading = ref(true), error = ref(''), editingId = ref(null)
 const notices = ref([]), noticeLoading = ref(false), noticeError = ref('')
 const selectedActivity = ref(null), participants = ref([]), participantLoading = ref(false), participantError = ref(''), participantBusy = ref(null)
 const blank = () => ({ title:'', category:'科技', college:'全校', startTime:'', endTime:'',
-  location:'', organizer:'', image:'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+  campus:'', location:'', organizer:'', image:'',
   description:'', capacity:100, sourceUrl:'' })
 const form = ref(blank())
 const endTimeInput = ref(null)
@@ -24,7 +29,7 @@ function edit(row) {
   editingId.value = row.id
   form.value = { title:row.title, category:row.category, college:row.college,
     startTime:row.startTime.slice(0,16), endTime:row.endTime.slice(0,16),
-    location:row.location, organizer:row.organizer, image:row.image,
+    campus:row.campus || '', location:row.location, organizer:row.organizer, image:row.image,
     description:row.description, capacity:row.capacity, sourceUrl:row.sourceUrl || '' }
   window.scrollTo({ top:0, behavior:'smooth' })
 }
@@ -38,8 +43,8 @@ async function loadNotices() {
 function useNotice(item) {
   editingId.value = null
   form.value = { ...blank(), title:item.title, category:item.category, college:'全校',
-    startTime:item.startTime || '', endTime:'', location:item.location || '',
-    organizer:item.organizer || '华东师范大学', image:item.image || blank().image,
+    startTime:item.startTime || '', endTime:'', campus:item.campus || '', location:item.location || '',
+    organizer:item.organizer || '华东师范大学', image:item.image || '',
     description:item.description || '', capacity:100000, sourceUrl:item.sourceUrl }
   window.scrollTo({ top:0, behavior:'smooth' })
   notify('已带入表单，请核对时间、地点和内容后发布')
@@ -92,9 +97,11 @@ onMounted(load)
         <label>结束时间<input ref="endTimeInput" v-model="form.endTime" type="datetime-local" required
           :class="{ 'time-invalid': timeError }" :aria-invalid="timeError"
           :aria-describedby="timeError ? 'end-time-error' : undefined" /></label>
+        <label>校区<select v-model="form.campus" required><option disabled value="">请选择校区</option><option v-for="name in campuses" :key="name" :value="name">{{ name }}校区</option></select></label>
         <label>地点<input v-model.trim="form.location" required maxlength="120" /></label>
         <label>主办方<input v-model.trim="form.organizer" required maxlength="120" /></label>
-        <label class="full">图片链接<input v-model.trim="form.image" type="url" required maxlength="500" /></label>
+        <label class="full">活动照片链接<input v-model.trim="form.image" type="url" placeholder="粘贴活动照片或海报的网址" required maxlength="500" /></label>
+        <div v-if="form.image" class="full photo-check"><ActivityPhoto :src="form.image" /></div>
         <label>{{ form.sourceUrl ? '计划人数上限（非官网名额）' : '活动名额' }}<input v-model.number="form.capacity" type="number" min="1" required /></label>
         <label class="full">活动介绍<textarea v-model.trim="form.description" required rows="4" /></label>
         <label v-if="form.sourceUrl" class="full">官方原文<input v-model.trim="form.sourceUrl" type="url" required maxlength="500" /></label>
@@ -115,13 +122,14 @@ onMounted(load)
       </article>
     </section>
     <section v-reveal="{ delay: .12 }" class="admin-list">
-      <div class="section-heading"><h2>活动列表</h2><span>共 {{ rows.length }} 场</span></div>
+      <div class="section-heading"><h2>活动列表</h2><span>共 {{ visibleRows.length }} 场</span></div>
+      <CampusTabs v-model="campus" :items="rows" />
       <div v-if="loading" class="state">正在加载活动...</div>
       <div v-else-if="error" class="state error">{{ error }} <button class="button" @click="load">重试</button></div>
-      <div v-else-if="!rows.length" class="state">还没有活动，请先发布。</div>
-      <article v-for="row in rows" :key="row.id" class="admin-row">
-        <img :src="row.image" :alt="row.title" />
-        <div><strong>{{ row.title }}</strong><p>{{ row.category }} · {{ row.location }}</p><small>{{ row.startTime.replace('T',' ').slice(0,16) }} · {{ row.sourceUrl ? `已加入计划 ${row.joinedCount}` : `已报名 ${row.joinedCount}/${row.capacity}` }}</small></div>
+      <div v-else-if="!visibleRows.length" class="state">当前筛选下没有活动。</div>
+      <article v-for="row in visibleRows" :key="row.id" class="admin-row">
+        <ActivityPhoto :src="row.image" />
+        <div><strong>{{ row.title }}</strong><p>{{ row.category }} · {{ venue(row) }}</p><small>{{ row.startTime.replace('T',' ').slice(0,16) }} · {{ row.sourceUrl ? `已加入计划 ${row.joinedCount}` : `已报名 ${row.joinedCount}/${row.capacity}` }}</small></div>
         <div class="admin-row-actions"><button v-if="row.status==='ended'" @click="openParticipants(row)">完成确认</button><button @click="edit(row)">编辑</button><button class="danger" @click="remove(row)">删除</button></div>
       </article>
     </section>

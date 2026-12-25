@@ -148,6 +148,7 @@ public class AiRecommendationService {
             item.put("college", activity.college());
             item.put("startTime", activity.startTime().toString());
             item.put("location", activity.location());
+            if (activity.campus() != null) item.put("campus", activity.campus());
             item.put("organizer", activity.organizer());
             item.put("description", cleanText(activity.description(), 220));
             item.put("officialRegistration", activity.sourceUrl() != null);
