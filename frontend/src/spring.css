@@ -40,7 +40,12 @@ html[data-theme] .button:not(.secondary):active { transform:scale(.96); }
 }
 .spring-hero::before,.spring-hero::after { content:""; position:absolute; inset:0; z-index:-2; }
 .spring-hero::before { background:url('./spring-campus.webp') center 61%/cover; animation:landscape 1.45s ease-out; transition:filter .6s; }
-html[data-theme=dark] .spring-hero::before { filter:brightness(.56) saturate(.76) hue-rotate(14deg); }
+.spring-hero .campus-scene {
+  position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover;
+  object-position:68% 56%; opacity:0; transition:opacity .5s ease,filter .6s;
+}
+.spring-hero .campus-scene.visible { opacity:1; }
+html[data-theme=dark] .campus-scene,html[data-theme=dark] .spring-hero::before { filter:brightness(.56) saturate(.76) hue-rotate(14deg); }
 .spring-hero::after { z-index:-1; background:linear-gradient(90deg,var(--paper),color-mix(in srgb,var(--paper) 88%, transparent) 19%,transparent 46%); }
 .spring-hero div { animation:rise .7s ease-out; }
 .spring-hero h1 { font: bold clamp(40px,4.75vw,84px)/1.15 var(--song); letter-spacing:.06em; margin:0; }

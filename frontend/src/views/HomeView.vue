@@ -3,6 +3,9 @@ import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import { store } from '../store'
 import ActivityBrowser from '../components/ActivityBrowser.vue'
+import putuo from '../putuo.webp'
+import minhang from '../minhang.webp'
+import lingang from '../lingang.webp'
 import CampusTabs from '../components/CampusTabs.vue'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 import AiRecommendationPanel from '../components/AiRecommendationPanel.vue'
@@ -10,6 +13,7 @@ import { matchesCampus } from '../campus'
 
 const activities = ref([]), recommendations = ref([]), loading = ref(true), error = ref('')
 const campus = ref('')
+const banners = { 普陀: putuo, 闵行: minhang, 临港: lingang }
 const defaults = () => ({ keyword:'', category:'', status:'', sort:'soon' })
 const filters = ref(defaults())
 const categories = computed(() => [...new Set(['文艺','学术','体育','志愿服务', ...activities.value.map(a => a.category)])])
@@ -46,6 +50,8 @@ onMounted(async () => {
 </script>
 <template>
   <section class="spring-hero">
+    <img v-for="(src, name) in banners" :key="name" class="campus-scene"
+      :class="{ visible: campus === name }" :src="src" alt="" fetchpriority="low" />
     <div><h1>活动发现</h1><i aria-hidden="true"></i><p>在华师大，遇见感兴趣的事</p></div>
     <span v-for="n in 6" :key="n" aria-hidden="true" :style="{ '--n': n }"></span>
   </section>
