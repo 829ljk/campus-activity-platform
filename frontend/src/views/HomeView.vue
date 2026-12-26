@@ -51,7 +51,7 @@ onMounted(async () => {
 <template>
   <section class="spring-hero">
     <img v-for="(src, name) in banners" :key="name" class="campus-scene"
-      :class="{ visible: campus === name, minhang: src === minhang }" :src="src" alt="" fetchpriority="low" />
+      :class="{ visible: campus === name, minhang: src === minhang, lingang: src === lingang }" :src="src" alt="" fetchpriority="low" />
     <div><h1>活动发现</h1><i aria-hidden="true"></i><p>在华师大，遇见感兴趣的事</p></div>
     <span v-for="n in 6" :key="n" aria-hidden="true" :style="{ '--n': n }"></span>
   </section>
