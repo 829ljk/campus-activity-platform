@@ -51,3 +51,15 @@ CREATE TABLE IF NOT EXISTS recent_views (
   CONSTRAINT fk_rv_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
+CREATE TABLE IF NOT EXISTS schedule_entries (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  owner_id BIGINT NOT NULL,
+  kind VARCHAR(12) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  starts_at DATETIME NOT NULL,
+  ends_at DATETIME NOT NULL,
+  campus VARCHAR(10), location VARCHAR(160), teacher VARCHAR(100), seat VARCHAR(30),
+  UNIQUE KEY schedule_unique (owner_id,kind,title,starts_at,ends_at),
+  FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+);

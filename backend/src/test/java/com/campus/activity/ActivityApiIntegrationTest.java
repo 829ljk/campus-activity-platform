@@ -17,6 +17,38 @@ class ActivityApiIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper objectMapper;
 
+    @Autowired com.campus.activity.repository.UserRepository scheduleUsers;
+    @Autowired com.campus.activity.service.SessionService scheduleSessions;
+
+    @Test void scheduleImportIsPrivateAndIdempotent() throws Exception {
+        String auth = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
+                .andReturn().getResponse().getContentAsString();
+        String token = "Bearer " + objectMapper.readTree(auth).get("token").asText();
+        String url = "/api/me/schedule";
+        String body = """
+            {"items":[{"kind":"exam","title":"考试","startTime":"2027-01-11T10:30","endTime":"2027-01-11T12:30","seat":"66"}]}
+            """;
+        mvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mvc.perform(post(url).header("Authorization",token).contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace("12:30","09:00"))).andExpect(status().isBadRequest());
+        for (int n : new int[]{1,0})
+            mvc.perform(post(url).header("Authorization",token).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.added").value(n));
+        String result = mvc.perform(get(url).header("Authorization",token))
+                .andExpect(jsonPath("$[0].seat").value("66")).andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(result).get(0).get("id").asLong();
+        var other = scheduleUsers.save(com.campus.activity.model.User.builder()
+                .username("schedule-other").passwordHash("disabled").name("Other").build());
+        String otherToken = "Bearer " + scheduleSessions.issue(other);
+        mvc.perform(get(url).header("Authorization",otherToken)).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(delete(url+"/"+id).header("Authorization",otherToken)).andExpect(status().isOk());
+        mvc.perform(get(url).header("Authorization",token)).andExpect(jsonPath("$[0].id").value(id));
+        scheduleUsers.delete(other);
+        mvc.perform(delete(url+"/"+id).header("Authorization",token)).andExpect(status().isOk());
+        mvc.perform(get(url).header("Authorization",token)).andExpect(jsonPath("$").isEmpty());
+    }
+
     @Test void loginBrowseJoinAndUpdateProfile() throws Exception {
         String auth = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"demo\",\"password\":\"123456\"}"))

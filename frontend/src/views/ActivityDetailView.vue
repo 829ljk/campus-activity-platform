@@ -1,4 +1,5 @@
 <script setup>
+import { confirmSchedule } from '../schedule'
 import { venue } from '../campus'
 import { ref, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -11,7 +12,7 @@ const route=useRoute(), router=useRouter()
 const dateText=v=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'full',timeStyle:'short'}).format(new Date(v))
 async function loadReviews(){try{reviews.value=(await api.get(`/activities/${route.params.id}/reviews`)).data;reviewError.value='';if(reviews.value.myReview)reviewForm.value={rating:reviews.value.myReview.rating,comment:reviews.value.myReview.comment}}catch(e){reviewError.value=e.message}}
 async function load(){try{activity.value=(await api.get(`/activities/${route.params.id}`)).data;await loadReviews()}catch(e){error.value=e.message}finally{loading.value=false;await nextTick();if(route.hash==='#reviews')document.getElementById('reviews')?.scrollIntoView()}}
-async function toggle(){ if(!store.user)return router.push(`/login?redirect=${encodeURIComponent(route.fullPath)}`); busy.value=true; try{const {data}=activity.value.joined?await api.delete(`/activities/${activity.value.id}/join`):await api.post(`/activities/${activity.value.id}/join`);notify(data.message);await load()}catch(e){notify(e.message,'error')}finally{busy.value=false} }
+async function toggle(){ if(!store.user)return router.push(`/login?redirect=${encodeURIComponent(route.fullPath)}`); busy.value=true; try{if(!activity.value.joined && !await confirmSchedule(api,activity.value))return;const {data}=activity.value.joined?await api.delete(`/activities/${activity.value.id}/join`):await api.post(`/activities/${activity.value.id}/join`);notify(data.message);await load()}catch(e){notify(e.message,'error')}finally{busy.value=false} }
 async function saveReview(){reviewBusy.value=true;try{const {data}=await api.post(`/activities/${route.params.id}/reviews`,reviewForm.value);notify(data.message);await loadReviews()}catch(e){notify(e.message,'error')}finally{reviewBusy.value=false}}
 onMounted(load)
 </script>

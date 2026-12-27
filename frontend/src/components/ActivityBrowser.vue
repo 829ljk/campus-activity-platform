@@ -1,4 +1,5 @@
 <script setup>
+import { confirmSchedule } from '../schedule'
 import { computed, ref, watch } from 'vue'
 import { venue } from '../campus'
 import { store, notify } from '../store'
@@ -34,6 +35,7 @@ async function join() {
   const id = current.value.id
   busy.value = true
   try {
+    if (!await confirmSchedule(api,current.value)) return
     const {data} = await api.post('/activities/' + id + '/join')
     notify(data.message)
     emit('joined',id)

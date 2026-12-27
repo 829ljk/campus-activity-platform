@@ -46,6 +46,21 @@ class ChatEcnuClientTest {
     }
 
     @Test
+    void sendsScreenshotToSelectedVisionModel() throws Exception {
+        AtomicReference<String> body = new AtomicReference<>();
+        HttpServer server = startServer(200, new AtomicReference<>(), body);
+        try {
+            String image = "data:image/png;base64,iVBORw0KGgo=";
+            client(server).recognize("prompt",image,"vision-test");
+            JsonNode request = objectMapper.readTree(body.get());
+            assertEquals("vision-test",request.path("model").asText());
+            assertEquals(image,request.at("/messages/1/content/1/image_url/url").asText());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void reportsHttpErrorsWithoutLeakingResponseBody() throws Exception {
         HttpServer server = startServer(401, new AtomicReference<>(), new AtomicReference<>());
         try {

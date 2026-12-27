@@ -60,6 +60,22 @@ public class ChatEcnuClient implements ChatEcnuGateway {
         jsonSchema.put("name", "campus_activity_recommendations");
         jsonSchema.set("schema", responseSchema);
 
+        return send(request);
+    }
+
+    public String recognize(String prompt, String image, String model) {
+        ObjectNode request = objectMapper.createObjectNode();
+        request.put("model", model.isBlank() ? properties.getModel() : model);
+        request.put("stream", false).put("max_tokens", 6000);
+        ArrayNode messages = request.putArray("messages");
+        messages.addObject().put("role","system").put("content",prompt);
+        ArrayNode parts = messages.addObject().put("role","user").putArray("content");
+        parts.addObject().put("type","text").put("text","识别截图并仅返回 JSON");
+        parts.addObject().put("type","image_url").putObject("image_url").put("url",image);
+        return send(request);
+    }
+
+    private String send(ObjectNode request) {
         try {
             JsonNode response = restClient.post()
                     .uri("/chat/completions")

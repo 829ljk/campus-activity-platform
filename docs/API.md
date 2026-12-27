@@ -37,3 +37,20 @@
 ```
 
 后端只把即将开始且学生尚未加入的活动发给学校 ChatECNU，并再次校验模型返回的活动 ID，随后返回 `provider`、`summary`、`items[].activity`、`items[].reason` 和 `items[].score`。`provider` 为 `CHATECNU` 表示结果来自学校模型；为 `LOCAL` 表示令牌未配置或学校接口不可用，系统已明确降级到本地关键词匹配。每名学生每分钟最多提交 6 次。
+
+## 我的日程
+
+学生 Bearer 令牌必填。请使用个人账号与 HTTPS，避免把座位号等信息放进共享演示账号。
+
+- GET /api/me/schedule 按时间返回本人的日程。DELETE /api/me/schedule/{id} 只删除本人的一次安排。
+- POST /api/me/schedule/recognize 使用 multipart 上传 file 和 kind（course 或 exam）。浏览器转为小于 950 KB 的 JPEG 后发送给后端，再由后端发送到配置的模型服务。每人每分钟最多四次。应用不保存截图，服务商的数据保留政策另行确认。
+- 使用现有 CHATECNU_BASE_URL 和 CHATECNU_API_KEY，CHATECNU_VISION_MODEL 可独立指定支持 image_url 的视觉模型，默认沿用 CHATECNU_MODEL。原生部署在 /etc/campus-activity.env 设置并重启 campus-api。无需识图服务也能手动添加或导入文件。
+- POST /api/me/schedule 接收 items 数组，最多 800 条。浏览器按第一周周一和明确周次展开课程，不推测节假日。按账号、类型、名称和起止时间去重。若地点变化，请先删除旧条目后再导入。
+- 日程文件为 UTF-8 JSON，可混合课程、考试、个人日程。日期与时间均为上海本地时间。
+
+~~~json
+{"monday":"2026-09-14","rows":[
+  {"kind":"course","title":"示例课","weekday":2,"weeks":"1-15单","start":"09:50","end":"12:15","campus":"普陀","location":"示例楼","teacher":""},
+  {"kind":"exam","title":"示例考试","date":"2027-01-05","start":"13:00","end":"15:00","seat":"8"}
+]}
+~~~
